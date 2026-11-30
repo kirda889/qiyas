@@ -1,5 +1,5 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>الدفع — اختبارات الرخصة المهنية ﻭ STEP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>الدفع — اختبارات الرخصة والقدرات ﻭ STEP</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../apple-touch-icon.png"><link rel="preload" href="/qiyas/fonts/cairo-normal-arlat.woff2" as="font" type="font/woff2" crossorigin><style id="qx-fonts">@font-face {
   font-family: 'Cairo';
@@ -86,7 +86,9 @@ a{color:var(--accent)}
 .steps{text-align:right;justify-self:stretch;background:var(--soft);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:0}
 .steps ol{margin:0;padding-inline-start:20px}
 .list{display:grid;gap:8px}.list a{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;background:var(--card);min-height:44px}
-.list a b{font-size:1.2rem;white-space:nowrap}.list a span{flex:1;font-size:.92rem;font-weight:600;line-height:1.6}
+.list a b{font-size:1.2rem;white-space:nowrap}.grp{margin:14px 0 6px}.grp:first-child{margin-top:0}
+.sum b s{font-size:1rem;font-weight:600;opacity:.6;margin-inline-start:8px}.tag{display:inline-block;margin-inline-start:8px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--good);font-size:.78rem;font-weight:800;vertical-align:middle}
+.pol ul{margin:0;padding-inline-start:20px;font-size:.9rem;line-height:1.8}.pol li{margin-bottom:4px}.list a span{flex:1;font-size:.92rem;font-weight:600;line-height:1.6}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 [hidden]{display:none!important}
@@ -225,30 +227,38 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "تعذّر الاتصال"); return d; }); });
   };
   // الكود يُحفظ بنفس مفاتيح lockloader.js، فيفتح الموقع النسخة الكاملة تلقائياً على هذا الجهاز
-  var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"] };
+  // القدرات (J/K/W) والعامة (G/H/R) والمعرفية (M/N/P) أُضيفت 2026-11-30: الحرف ← الموقع كما في tools/lock.mjs (الترقية تفتح موقع الأصل)
+  var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"],
+    J: ["qudurat"], K: ["qudurat"], W: ["qudurat"], G: ["gat"], H: ["gat"], R: ["gat"], M: ["cog"], N: ["cog"], P: ["cog"] };
   function saveCode(prod, code) {
     var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
     (SITES[prod] || []).forEach(function (s) { set("qx.code." + s, n); });
     set("qx.code.last", n);
   }
-  // خياران (أسعار 2026-11-01): كامل الأسئلة 89 · أهم 120 بـ59 (الباقة المجمّعة حُذفت 2026-11-17)
-  var PLANS = [["U", "التربوي العام · كامل الأسئلة", 89], ["T", "التربوي العام · أهم 120 سؤالاً", 59], ["F", "English 2 · كامل الأسئلة", 89], ["E", "English 2 · أهم 120 سؤالاً", 59], ["S", "STEP", 29]];
+  // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
+  var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 2", [["F", "كامل الأسئلة", 89], ["E", "أهم 120 سؤالاً", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 89], ["H", "أهم 120 سؤالاً", 59]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
 
   function card(html, cls) { app.innerHTML = '<div class="card ' + (cls || "") + '">' + html + "</div>"; }
 
   // 1) اختيار الاشتراك (لو فُتحت الصفحة بلا منتج)
   function choose() {
     title.textContent = "اختر اشتراكك";
-    card('<div class="list">' + PLANS.map(function (p) { return '<a href="?p=' + p[0] + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + " ريال</b></a>"; }).join("") + "</div>");
+    card(PLANS.map(function (g) { return '<p class="k grp">' + esc(g[0]) + '</p><div class="list">' + g[1].map(function (p) { return '<a href="?p=' + p[0] + '"><span>' + esc(p[1]) + "</span><b>" + p[2] + " ريال</b></a>"; }).join("") + "</div>"; }).join(""));
   }
 
   // 2) نموذج الدفع
   function form(prod) {
-    post("/v1/pay/start", { product: prod, c: q.get("c") || "", src: get("qx.src") || "" }).then(function (d) {
+    post("/v1/pay/start", { product: prod, c: q.get("c") || "", src: get("qx.src") || "", stu: q.get("stu") === "1" ? 1 : 0 }).then(function (d) {
       set("qx.pay", JSON.stringify({ id: d.id, at: Date.now(), c: q.get("c") || "" }));
       title.textContent = "ادفع واستلم كودك فوراً";
-      app.innerHTML = '<div class="card"><p class="k">اشتراكك</p><div class="sum"><span class="nm">' + esc(d.name) + "</span><b>" + d.price + "<small>ريال</small></b></div>" +
-        '<p class="note"><span class="ok">✓ ضمان 3 أيام:</span> إذا ما ناسبك المحتوى خلال 3 أيام من التفعيل، يرجع لك المبلغ كاملاً.</p></div>' +
+      // سياسة الاسترجاع قبل الدفع (المادة 5/6 من عقد ميسّر): ملخّص «باختصار» من صفحة /refund/ حرفياً (legal.py)، والسعر نفسه بأي طريقة دفع (المادة 5/5)
+      app.innerHTML = '<div class="card"><p class="k">اشتراكك</p><div class="sum"><span class="nm">' + esc(d.name) + (d.stu ? '<span class="tag">خصم الطالب</span>' : "") + "</span><b><bdi>" + d.price + "</bdi><small>ريال</small>" + (d.full && d.full !== d.price ? "<s><bdi>" + d.full + "</bdi></s>" : "") + "</b></div>" +
+        '<p class="note">السعر نفسه بمدى أو آبل باي أو البطاقة، بلا أي رسوم إضافية.</p></div>' +
+        '<div class="card pol"><p class="k">سياسة الاسترجاع</p><ul>' +
+        '<li><b>لم تفعّل الكود:</b> لك إلغاء الشراء واسترجاع المبلغ كاملاً خلال <b>7 أيام</b> من تاريخ الشراء.</li>' +
+        '<li><b>فعّلت الكود ولم يناسبك المحتوى:</b> ضمان <b>3 أيام</b> من التفعيل، يُرد لك المبلغ كاملاً حتى لو استخدمت المحتوى.</li>' +
+        '<li><b>الكود لا يعمل ولم نستطع حل المشكلة:</b> يُرد المبلغ كاملاً <b>في أي وقت</b> خلال مدة الاشتراك.</li></ul>' +
+        '<p class="note">المبلغ يرجع لنفس البطاقة. التفاصيل في <a href="../refund/">سياسة الاسترجاع</a>، وبالدفع توافق على <a href="../terms/">شروط الاشتراك</a>.</p></div>' +
         '<div class="card paycard"><div class="mysr-form"></div></div>';
       ev("pay_form/" + prod.toLowerCase());
       Moyasar.init({
@@ -264,7 +274,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         on_completed: async function (payment) { if (payment && payment.status === "paid") confirm(d.id, 0); }
       });
     }).catch(function (e) {
-      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">اشترك من البوت</a></div>');
+      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><a class="btn q" href="' + BOT + (/^[A-Z]$/.test(prod) ? "?start=" + prod : "") + '" target="_blank" rel="noopener">اشترك من البوت</a></div>');
     });
   }
 
