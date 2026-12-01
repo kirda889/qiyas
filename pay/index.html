@@ -88,6 +88,7 @@ a{color:var(--accent)}
 .list{display:grid;gap:8px}.list a{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit;background:var(--card);min-height:44px}
 .list a b{font-size:1.2rem;white-space:nowrap}.grp{margin:14px 0 6px}.grp:first-child{margin-top:0}
 .sum b s{font-size:1rem;font-weight:600;opacity:.6;margin-inline-start:8px}.tag{display:inline-block;margin-inline-start:8px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--good);font-size:.78rem;font-weight:800;vertical-align:middle}
+.btn.wide{display:flex;width:100%;margin-top:4px}
 .pol ul{margin:0;padding-inline-start:20px;font-size:.9rem;line-height:1.8}.pol li{margin-bottom:4px}.list a span{flex:1;font-size:.92rem;font-weight:600;line-height:1.6}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
@@ -239,6 +240,9 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
   var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 2", [["F", "كامل الأسئلة", 89], ["E", "أهم 120 سؤالاً", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 89], ["H", "أهم 120 سؤالاً", 59]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
 
+  // رابط التحويل: النافذة تمرره في b= (واتساب يوسف أو البوت، بمرجع الخصم والمصدر). نقبله لهذين فقط، وإلا البوت بالمنتج
+  var bankHref = function (prod) { var b = q.get("b") || ""; return /^https:\/\/(wa\.me\/966544891340|t\.me\/yousefalshamrani_qiyas_bot)(\?|$)/.test(b) ? b : BOT + (/^[A-Z]$/.test(prod) ? "?start=" + prod : ""); };
+  var OTHER = [{ name: "تحويل بنكي", href: bankHref }];   // لاحقاً: { name: "STC Pay", … } و{ name: "Samsung Pay", … }
   function card(html, cls) { app.innerHTML = '<div class="card ' + (cls || "") + '">' + html + "</div>"; }
 
   // 1) اختيار الاشتراك (لو فُتحت الصفحة بلا منتج)
@@ -260,7 +264,10 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         '<li><b>فعّلت الكود ولم يناسبك المحتوى:</b> ضمان <b>3 أيام</b> من التفعيل، يُرد لك المبلغ كاملاً حتى لو استخدمت المحتوى.</li>' +
         '<li><b>الكود لا يعمل ولم نستطع حل المشكلة:</b> يُرد المبلغ كاملاً <b>في أي وقت</b> خلال مدة الاشتراك.</li></ul>' +
         '<p class="note">المبلغ يرجع لنفس البطاقة. التفاصيل في <a href="../refund/">سياسة الاسترجاع</a>، وبالدفع توافق على <a href="../terms/">شروط الاشتراك</a>.</p></div>' +
-        '<div class="card paycard"><div class="mysr-form"></div></div>';
+        '<div class="card paycard"><div class="mysr-form"></div></div>' +
+        // طرق أخرى (يوسف 2026-12-01): التحويل البنكي انتقل من نافذة الاشتراك إلى هنا. لاحقاً STC Pay وسامسونج باي متى فعّلتهما ميسّر (تُضاف في OTHER، لا تُعرض الحين)
+        '<div class="card"><p class="k">أو ادفع بالتحويل</p>' + OTHER.map(function (o) { return '<a class="btn q wide" href="' + esc(o.href(prod)) + '" target="_blank" rel="noopener">' + o.name + "</a>"; }).join("") +
+        '<p class="note">حوّل بالتحويل البنكي أو urpay أو برق، وأرسل الإيصال، ويوصلك الكود بعد التأكد.</p></div>';
       ev("pay_form/" + prod.toLowerCase());
       Moyasar.init({
         element: ".mysr-form", language: "ar",
