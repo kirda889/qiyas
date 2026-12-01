@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"1W/lGXESKJxyI+xw","src":"full.dat?v=2ae4fbb195a1","keys":null,"plus":{"it":120000,"iv":"LmlfkwgSRoyHw2iv","src":"full2.dat?v=b525370da5b3","keys":null},"keysSrc":"lock-keys2.json?v=1l3jpe0"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"1W/lGXESKJxyI+xw","src":"full.dat?v=2ae4fbb195a1","keys":null,"plus":{"it":120000,"iv":"LmlfkwgSRoyHw2iv","src":"full2.dat?v=b525370da5b3","keys":null},"keysSrc":"lock-keys2.json?v=1dd900n"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -1804,24 +1804,109 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     ".pw-ic{display:inline-flex;vertical-align:-2px;opacity:.7;margin-inline-start:4px}",
     // خانة الكود الظاهرة أضافت سطراً (2026-10-27): نضغط المسافات حتى تبقى النافذة شاشة واحدة على آيفون 13
     ".pw-tk2 .pw-tl{padding:6px 16px 8px;gap:2px}.pw-tk2 .pw-th2{padding:8px 16px}.pw-tk2 .pw-cta2{margin-top:12px;min-height:50px}.pw-tk2 .pw-hr{margin:8px 24px 6px}.pw-tk2 .pw-code2{margin:8px 0 0;padding:2px}.pw-tk2 .pw-code2 input{padding:6px 4px!important}.pw-guar a{color:inherit;opacity:.75;font-weight:600}"
+    // أزرار الدفع (2026-12-01، تصميم يوسف عبر المدير): آبل باي الرسمي داخل النافذة على الأجهزة الداعمة، ثم «طرق دفع أخرى»، أو «ادفع» وحده، و«تحويل بنكي» رابط صغير
+    ,".pw-apw{margin-top:12px;min-height:50px}.pw-apw #mysr,.pw-apw div#mysr{margin:0!important;padding:0!important;background:none!important}.pw-apw #mysr>div{gap:4px!important}.pw-apw #mysr p:empty{display:none!important}.pw-apw #mysr .mt-2{margin-top:2px!important}.pw-apw apple-pay-button{display:block;width:100%;--apple-pay-button-width:100%;--apple-pay-button-height:50px;--apple-pay-button-border-radius:16px;--apple-pay-button-padding:0}" +
+    ".pw-cta2.pw-pay1{justify-content:center!important;text-align:center}.pw-cta2.pw-pay1 .pw-pl{padding:0!important}html body .pw-sheet .pw-cta2.pw-pay2{display:none!important}html body .pw-sheet a.pw-alt3{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:46px;margin:8px 0 0;padding:8px 14px;border:1.5px solid currentColor!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:1.02rem;font-weight:700;text-decoration:none!important}" +
+    "html body .pw-sheet a.pw-bank{display:block;width:max-content;margin:6px auto 0;padding:6px 10px;min-height:32px;font-size:.84rem;font-weight:600;color:inherit!important;opacity:.78;text-decoration:underline!important;text-underline-offset:3px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}" +
+    ".pw-saf{display:block;width:100%;margin:8px 0 0;padding:8px 12px;min-height:44px;font:inherit;font-size:.9rem;font-weight:700;color:inherit;background:transparent;border:1.5px dashed currentColor;border-radius:14px;cursor:pointer;opacity:.9}.pw-apmsg{margin:8px 0 0;font-size:.9rem;font-weight:700;text-align:center;line-height:1.6}.pw-apmsg.bad{color:#B42318}.pw-apmsg code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}"
   ].join("\n");
   function addCss() { if (document.getElementById("pw-css")) return; var st = document.createElement("style"); st.id = "pw-css"; st.textContent = css; document.head.appendChild(st); }
 
   // العدّاد الحقيقي (2026-10-23): كم شخصاً أنهى الأسئلة المجانية (20 من 2026-10-23، وقبلها 60)؛ يظهر فقط إذا تجاوز C.proofMin (يوسف يراه دائماً بأمر /counter في البوت)
-  var PROOF = null, SOLD = {}, PAYON = false, VIA = null;   // VIA: «telegram» أو «whatsapp» من الخادم — يوسف يبدّله من البوت بـ/tg و/wa
+  var PROOF = null, SOLD = {}, PAYON = false, VIA = null, PK = "";   // VIA: «telegram» أو «whatsapp» من الخادم — يوسف يبدّله من البوت بـ/tg و/wa
   // لو تحوّل لتيليجرام بعد ما انفتحت النافذة: نعدّل زر «اشترك» نفسه بدل ما نعيد رسمها
   var applyVia = function () { if (!dim || VIA !== "telegram" || !C.tgBot || promoOn()) return;   /* خصم الطالب: يبقى واتساب لأن البوت يقرأ السعر من المرجع في الرسالة */
+    [].forEach.call(dim.querySelectorAll("a.pw-bank[data-prod]"), function (a) { if (a.dataset.ch === "telegram") return; a.href = "https://t.me/" + esc(C.tgBot) + "?start=" + a.dataset.prod; a.dataset.ch = "telegram"; });
     [].forEach.call(dim.querySelectorAll("a.pw-cta2[data-prod]"), function (a) { if (a.dataset.ch === "telegram" || a.dataset.ch === "card") return; a.href = "https://t.me/" + esc(C.tgBot) + "?start=" + a.dataset.prod; a.setAttribute("target", "_blank"); a.dataset.ch = "telegram"; var g = a.querySelector(".pw-go"); if (g) { g.classList.add("tg"); g.innerHTML = TG + "تيليجرام"; } }); };
   // الدفع الإلكتروني (2026-10-23): متى قال الخادم pay=true، زر «اشترك» يفتح صفحة الدفع بمدى وآبل باي (الكود فوراً)، والبوت يبقى للتحويل
+  // أزرار الدفع (2026-12-01): يوسف وافق «انطلق اعمل» على التصميم عبر المدير. الأسعار والخصم والترقية من مسار الخادم نفسه (pay.js)
+  //  - جهاز يدعم آبل باي (ApplePaySession.canMakePayments): زر آبل باي الرسمي من نموذج ميسّر (methods: applepay) يدفع داخل النافذة، ثم «طرق دفع أخرى» لصفحة الدفع
+  //  - آيفون داخل متصفح تطبيق بلا آبل باي: «ادفع» + زر يفتح صفحة الدفع في سفاري (x-safari-https غير موثّق من آبل، فننسخ الرابط أيضاً)
+  //  - غيرها: «ادفع» وحده. وتحت الكل «تحويل بنكي» (البوت أو الواتساب كما كان). الترقيات تبقى للبوت (الخادم يرفضها بلا محادثة)
+  //  - لا صف في payments عند فتح النافذة: رقم الدفع UUID من الجهاز، والصف يُنشأ في on_initiating بعد Face ID
+  var UPG = { X: 1, Y: 1, W: 1, R: 1, P: 1 }, API = "https://api.yousefalshamrani.com";
+  var apOK = function () { try { return !!(window.ApplePaySession && ApplePaySession.canMakePayments() && location.protocol === "https:"); } catch (e) { return false; } };
+  var iosApp = function () { var u = navigator.userAgent || ""; return /iP(hone|ad|od)/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1); };   // يُستدعى فقط إذا ما فيه آبل باي: آيفون بلا ApplePaySession = متصفح تطبيق (سفاري فيه دائماً)
+  var uuid = function () { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {} var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; var h = [].map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join(""); return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20); };
+  var apiPost = function (path, body) { return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (d) { d._s = r.status; return d; }); }); };
+  var moyQ = null, loadMoy = function () {   // نفس نسخة ميسّر وبصمتها في صفحة الدفع (static/pay.html)
+    if (moyQ) return moyQ;
+    moyQ = new Promise(function (ok) {
+      if (window.Moyasar) return ok(true);
+      var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.14/dist/moyasar.css"; l.integrity = "sha384-9wvXpWk56NFGUDhmwy6KbXUiQ9boVo4TsGXZ39ogiSEoLiofX1JUhDHexNWLIbck"; l.crossOrigin = "anonymous"; document.head.appendChild(l);
+      var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.14/dist/moyasar.umd.js"; sc.integrity = "sha384-/nQqo9e5biTZ64B2iJIm8vup/sFHkAyDlcgLV1xCi+VXRDTVno6Hc5dCGjpdWE6H"; sc.crossOrigin = "anonymous";
+      sc.onload = function () { ok(!!window.Moyasar); }; sc.onerror = function () { moyQ = null; ok(false); }; document.head.appendChild(sc);
+    });
+    return moyQ;
+  };
+  var apFail = function (box, a) { if (box && box.parentNode) box.parentNode.removeChild(box); if (a) { a.classList.remove("pw-pay2"); var al = a.parentNode && a.parentNode.querySelector("a.pw-alt3"); if (al) al.remove(); } };
+  var apMsg = function (box, html, bad) { var m = box.querySelector(".pw-apmsg"); if (!m) { m = document.createElement("p"); m.className = "pw-apmsg"; m.setAttribute("role", "status"); box.appendChild(m); } m.className = "pw-apmsg" + (bad ? " bad" : ""); m.innerHTML = html; };
+  var apDone = function (gid, box, prod) {   // بعد الدفع: نسأل الخادم (يتحقق من ميسّر بالمفتاح السري) ثم نفتح الموقع بالكود عبر خانة الكود نفسها
+    var n = 0, go = function () {
+      apiPost("/v1/pay/confirm", { id: gid }).then(function (d) {
+        if (d.status === "paid" && d.code) {
+          try { localStorage.setItem("qx.pay", JSON.stringify({ id: gid, at: Date.now(), c: "" })); } catch (e) {}
+          ev("pay_paid/" + String(prod).toLowerCase());
+          apMsg(box, "تم الدفع ✓ كودك: <code>" + esc(d.code) + "</code>");
+          var inp = document.getElementById("pw-c"); if (inp) { inp.value = d.code; tryCode(); }
+        } else if (d.status === "nocode") apMsg(box, "تم الدفع ✓ ويوسف يرسل لك الكود خلال دقائق.");
+        else if (++n < 8 && d.status !== "failed") setTimeout(go, 1500);
+        else apMsg(box, d.status === "failed" ? "ما تمت العملية وما خُصم شيء. حاول مرة ثانية." : "تأكيد الدفع تأخر. إذا خُصم المبلغ افتح <a href=\"/qiyas/pay/\">صفحة الدفع</a> وتلقى كودك.", true);
+      }).catch(function () { if (++n < 8) setTimeout(go, 1500); else apMsg(box, "تعذّر الاتصال. إذا خُصم المبلغ افتح <a href=\"/qiyas/pay/\">صفحة الدفع</a>.", true); });
+    };
+    go();
+  };
+  var mountAP = function (box, a, prod, stu, price, label) {
+    loadMoy().then(function (ok) {
+      if (!ok || !window.Moyasar || !PK || !box.isConnected) return apFail(box, a);
+      var gid = uuid(), el = document.createElement("div"); el.id = "pw-apf-" + gid.slice(0, 8); box.insertBefore(el, box.firstChild);
+      try {
+        Moyasar.init({
+          element: "#" + el.id, language: "ar", amount: price * 100, currency: "SAR", description: label, given_id: gid,
+          publishable_api_key: PK, callback_url: location.origin + "/qiyas/pay/", methods: ["applepay"], supported_networks: ["mada", "visa", "mastercard"],
+          metadata: { product: prod, via: "sheet" },
+          apple_pay: { country: "SA", label: "Yousef Alshamrani", validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate" },
+          // بعد Face ID وقبل إنشاء الدفع عند ميسّر: نسجّل العملية عندنا بنفس الرقم، والمبلغ لازم يطابق سعر الخادم وإلا نلغي (بلا خصم)
+          on_initiating: async function () { try { var r = await apiPost("/v1/pay/start", { product: prod, id: gid, stu: stu ? 1 : 0, src: srcCode() }); if (r && r.id === gid && r.amount === price * 100) { ev("pay_ap/" + String(prod).toLowerCase()); return {}; } } catch (e) {} apMsg(box, "تعذّر بدء الدفع الآن، ما خُصم شيء. جرّب «طرق دفع أخرى».", true); return false; },
+          on_completed: async function (p) { if (p && p.status === "paid") apDone(gid, box, prod); }
+        });
+      } catch (e) { return apFail(box, a); }
+      // زر آبل باي الرسمي أسود؛ على خلفية داكنة نستعمل الأبيض (إرشادات آبل) عبر خاصية الزر نفسه
+      var tune = function () { var b = box.querySelector("apple-pay-button"); if (!b) return false; var th = document.documentElement.getAttribute("data-theme"), dk = th ? th === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); b.setAttribute("buttonstyle", dk ? "white" : "black"); return true; };
+      var t = 0, iv = setInterval(function () { if (tune() || ++t > 40) { clearInterval(iv); if (!box.querySelector("apple-pay-button")) apFail(box, a); } }, 100);
+    });
+  };
   var card = function () { if (!PAYON || !dim) return;
-    [].forEach.call(dim.querySelectorAll("a.pw-p[data-prod]"), function (a) { a.href = "/qiyas/pay/?p=" + a.dataset.prod + (promoOn() && C.site === "gat" ? "&stu=1" : ""); a.removeAttribute("target");   /* خصم الطالب في صفحة الدفع (2026-11-30): نفس سعر النافذة، والخادم يحسبه من products.js */ a.dataset.ch = "card"; var g = a.querySelector(".pw-go"); if (g) { g.classList.remove("tg"); g.textContent = "ادفع"; } });
+    [].forEach.call(dim.querySelectorAll("a.pw-p[data-prod]"), function (a) {
+      var prod = a.dataset.prod; if (UPG[prod] || a.dataset.pv) return;
+      a.dataset.pv = "1";
+      var stu = promoOn() && C.site === "gat", bank = a.getAttribute("href") || "", bch = a.dataset.ch || "whatsapp";
+      var plan = a.dataset.plan === "plus" && C.plus ? C.plus : C.plan, price = plan && plan.price;
+      a.href = "/qiyas/pay/?p=" + prod + (stu ? "&stu=1" : ""); a.removeAttribute("target"); a.dataset.ch = "card";
+      var ap = apOK() && !!PK && price > 0;
+      a.classList.add("pw-pay1"); if (ap) a.classList.add("pw-pay2");   // pw-pay2: الزر الأصلي يُخفى (يبقى لقراءة data-plan في الكود القديم) ويحل محله «طرق دفع أخرى» بحدود
+      a.innerHTML = '<span class="pw-pl">ادفع</span>';
+      var after = a;
+      if (ap) {
+        var box = document.createElement("div"); box.className = "pw-apw"; a.parentNode.insertBefore(box, a);
+        var alt = document.createElement("a"); alt.className = "pw-alt3"; alt.href = a.getAttribute("href"); alt.dataset.ch = "card"; alt.dataset.plan = a.dataset.plan || ""; alt.textContent = "طرق دفع أخرى"; a.after(alt); after = alt;
+        mountAP(box, a, prod, stu, price, (C.exam || C.examMsg || "") + " · " + (plan.label || ""));
+      }
+      else if (iosApp()) {
+        var sf = document.createElement("button"); sf.type = "button"; sf.className = "pw-saf"; sf.textContent = "تبي آبل باي؟ افتح الدفع في سفاري";
+        sf.onclick = function () { var u = "https://yousefalshamrani.com" + a.getAttribute("href"); ev("pay_safari/" + String(prod).toLowerCase()); try { if (navigator.clipboard) navigator.clipboard.writeText(u); } catch (e) {} sf.textContent = "نسخنا الرابط: لو ما انفتح سفاري، الصقه فيه"; location.href = "x-safari-" + u; };
+        a.after(sf); after = sf;
+      }
+      var bk = document.createElement("a"); bk.className = "pw-bank"; bk.href = bank; bk.target = "_blank"; bk.rel = "noopener"; bk.dataset.ch = bch; bk.dataset.prod = prod; bk.dataset.plan = a.dataset.plan || ""; bk.textContent = "تحويل بنكي";
+      after.after(bk);
+    });
     var st = dim.querySelector(".pw-steps"); if (st) st.innerHTML = 'اضغط «ادفع»: تدفع بـ<b>مدى أو آبل باي أو البطاقة</b>، ويظهر لك <b>كود الدخول فوراً</b> ويفتح الموقع كاملاً. أو حوّل بالطرق تحت وأرسل الإيصال في <a href="https://t.me/' + esc(C.tgBot) + '" target="_blank" rel="noopener">بوت تيليجرام</a>.'; };
   function fillProof() { gatFit(); requestAnimationFrame(function () { requestAnimationFrame(gatFit); }); setTimeout(gatFit, 400); setTimeout(codeVis, 450);
     var sold = function () { card(); var min = C.soldMin || 10; [].forEach.call(document.querySelectorAll(".pw-sold"), function (el) { var n = ({ T: ["T", "U"], E: ["E", "F"], B: ["B", "C"] }[el.dataset.p] || [el.dataset.p]).reduce(function (t, k) { return t + (SOLD[k] || 0); }, 0); if (n >= min) { el.textContent = "✓ تم الشراء " + N(n) + " مرة"; el.hidden = false; } }); };
     var go = function (n) { sold(); var min = C.proofMin || 300; if (!n || n < min) return; var t = "أكثر من " + N(Math.floor(n / 50) * 50) + " معلم ومعلمة حلّوا الأسئلة المجانية";
       [].forEach.call(document.querySelectorAll(".pw-proof"), function (el) { el.textContent = t; el.hidden = false; }); };
     if (PROOF !== null) { go(PROOF); return applyVia(); }
-    try { fetch("https://api.yousefalshamrani.com/v1/proof").then(function (r) { return r.json(); }).then(function (d) { SOLD = d.sold || {}; PAYON = !!d.pay; VIA = d.via || null; PROOF = d[{ english2: "en2" }[C.site] || C.site] || 0; go(PROOF); applyVia(); }).catch(function () { PROOF = 0; }); } catch (e) { PROOF = 0; }
+    try { fetch("https://api.yousefalshamrani.com/v1/proof").then(function (r) { return r.json(); }).then(function (d) { SOLD = d.sold || {}; PAYON = !!d.pay; PK = d.pk || ""; VIA = d.via || null; PROOF = d[{ english2: "en2" }[C.site] || C.site] || 0; go(PROOF); applyVia(); }).catch(function () { PROOF = 0; }); } catch (e) { PROOF = 0; }
   }
   // تاريخ الانتهاء قبل الدفع (قرار يوسف 2026-11-06): التاريخ فقط، والحساب نفسه في الخادم (/v1/code-check)
   function expDate() { var d = new Date(Date.now() + 3 * 36e5); d.setUTCMonth(d.getUTCMonth() + (C.site === "english2" ? 6 : 3));   /* الإنجليزي 6 أشهر (قرار يوسف 2026-11-11، مثل الخادم) */ return d.getUTCDate() + " " + ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getUTCMonth()] + " " + d.getUTCFullYear(); }
