@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"1W/lGXESKJxyI+xw","src":"full.dat?v=2ae4fbb195a1","keys":null,"plus":{"it":120000,"iv":"LmlfkwgSRoyHw2iv","src":"full2.dat?v=b525370da5b3","keys":null},"keysSrc":"lock-keys2.json?v=j1m31a"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"s364UVVbR8ZLRaJc","src":"full.dat?v=204c01758aa5","keys":null,"plus":{"it":120000,"iv":"BBWUyEJG0gtxwmFY","src":"full2.dat?v=568675d358b8","keys":null},"keysSrc":"lock-keys2.json?v=18ae5b3"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -1809,6 +1809,9 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     ".pw-cta2.pw-pay1{justify-content:center!important;text-align:center}.pw-cta2.pw-pay1 .pw-pl{padding:0!important}html body .pw-sheet .pw-cta2.pw-pay2{display:none!important}html body .pw-sheet a.pw-alt3{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:46px;margin:8px 0 0;padding:8px 14px;border:1.5px solid currentColor!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;color:inherit!important;font-size:1.02rem;font-weight:700;text-decoration:none!important}" +
     "html body .pw-sheet a.pw-bank{display:block;width:max-content;margin:6px auto 0;padding:6px 10px;min-height:32px;font-size:.84rem;font-weight:600;color:inherit!important;opacity:.78;text-decoration:underline!important;text-underline-offset:3px;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}" +
     ".pw-saf{display:block;width:100%;margin:8px 0 0;padding:8px 12px;min-height:44px;font:inherit;font-size:.9rem;font-weight:700;color:inherit;background:transparent;border:1.5px dashed currentColor;border-radius:14px;cursor:pointer;opacity:.9}.pw-apmsg{margin:8px 0 0;font-size:.9rem;font-weight:700;text-align:center;line-height:1.6}.pw-apmsg.bad{color:#B42318}.pw-apmsg code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}"
+    // تضييق أزرار الدفع (يوسف 2026-12-02: «التضييق فقط خليه عند اللي فيه خصم للطالب الباقين خليهم مرتاحين»): نافذة العامة وحدها (pw-tight من card())،
+    // لأن زر «أنا طالب» يطوّلها فكان «أدخل الكود» ناقص 25 بكسل في أول شاشة 393×659. باقي المواقع بمسافاتها كما هي
+    ,"html body .pw-sheet.pw-tight .pw-apw{margin-top:6px!important;min-height:44px}html body .pw-sheet.pw-tight a.pw-alt3{margin-top:4px!important;min-height:44px!important}html body .pw-sheet.pw-tight .pw-apw apple-pay-button{--apple-pay-button-height:44px!important}html body .pw-sheet.pw-tight .pw-apw #mysr>div{gap:6px!important}html body .pw-sheet.pw-tight .pw-apw #mysr .mt-2{margin-top:0!important}html body .pw-sheet.pw-tight #pw-cb{margin-top:6px!important}html body .pw-sheet.pw-tight .pw-guar{margin-top:2px!important}"
   ].join("\n");
   function addCss() { if (document.getElementById("pw-css")) return; var st = document.createElement("style"); st.id = "pw-css"; st.textContent = css; document.head.appendChild(st); }
 
@@ -1880,6 +1883,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     [].forEach.call(dim.querySelectorAll("a.pw-p[data-prod]"), function (a) {
       var prod = a.dataset.prod; if (UPG[prod] || a.dataset.pv) return;
       a.dataset.pv = "1";
+      var shT = a.closest(".pw-sheet"); if (shT && promoOk()) shT.classList.add("pw-tight");   // التضييق لنافذة فيها زر خصم الطالب فقط (العامة)
       var stu = promoOn() && C.site === "gat", bank = a.getAttribute("href") || "", bch = a.dataset.ch || "whatsapp";
       var plan = a.dataset.plan === "plus" && C.plus ? C.plus : C.plan, price = plan && plan.price;
       // التحويل البنكي انتقل لصفحة الدفع (يوسف 2026-12-01): نمرر رابطه (واتساب أو البوت، بمرجع الخصم والمصدر) في b=، والصفحة تقبله لنطاقيهما فقط
@@ -2611,7 +2615,7 @@ function viewHome(){
     </div></details>
     <div class="row" style="justify-content:space-between"><div id="syncline" class="sync"></div><span class="row">${window.SITE_CFG&&window.SITE_CFG.hub?`<a class="btn sm quiet" href="${window.SITE_CFG.hub}" style="text-decoration:none">كل الاختبارات</a>`:""}<button class="btn sm quiet" data-go="settings">الإعدادات والتقرير</button></span></div>
     <div class="qr-full" data-exam="tarbawi" id="qreviews" style="margin-bottom:14px"></div>
-    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 1 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
+    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 2 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
   </section>`;
 }
 function viewPlan(){
