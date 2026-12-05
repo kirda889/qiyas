@@ -491,6 +491,8 @@ html.sm .backq{position:fixed;left:max(12px,env(safe-area-inset-left,0px));botto
 @media (max-width:359px){html.sm .backq{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:760px){html.sm .backq{left:24px;bottom:24px}}
 @media (prefers-reduced-motion:reduce){html.sm .backq{animation:none}}
+/* الآيفون الصغير (2026-12-05، مع حد التصغير 0.43 في sm.js): التصميم أضيق، فتسمية صف المقارنة تلتف بدل ما تدفع الجدول خارج الشاشة. 372 وأكبر ما يتغير */
+@media (max-width:371px){html.sm .cmp tbody th{white-space:normal}}
 
 html.dk .deco-d::after{display:none!important}
 </style>
@@ -948,12 +950,17 @@ function size(){
   var FS = 0.88; /* «أصغر شوية»: التصميم أعرض بـ1/0.88 فيملأ نفس العرض بخط أصغر 12% */
   if (W >= 1100){ m = "land"; dw = Math.round(1440 / (FS * 0.83)); avail = W; }  /* الكمبيوتر أصغر 17% إضافية (طلب يوسف 2026-11-15) */
   else if (W >= 700){ m = "tall"; dw = Math.round(1100 / FS); avail = W; }
-  else { m = "tall"; dw = Math.round(760 / FS); avail = W; }
+  else { m = "tall"; dw = Math.round(760 / FS); avail = W; if (avail / dw < 0.43) dw = Math.round(avail / 0.43); }  /* الآيفون الصغير (موافقة يوسف 2026-12-05): التصغير ما ينزل عن 0.43، فنص الشرح و«مثال» (33) يطلعان 14.2 فعلياً على 320 بدل 12.2. التصميم يضيق بدل ما يصغر الخط، و375 وأكبر ما يتغير */
   Z = Math.min(m === "land" ? 1.3 * FS * 0.83 : 1.3 * FS, avail / dw); MODE = m; DW = dw;
   root.classList.toggle("phone", W < 700);
   st.hidden = false; st.className = m; st.style.width = dw + "px"; st.style.zoom = Z;
   var cv = st.querySelector(".sl.cover"); if (cv) cv.style.minHeight = Math.round((innerHeight - 64) / Z) + "px";
   smFitArt();
+  /* معادلة (.mi لا تنكسر) أعرض من سطرها تلتف. يصير بس على الآيفون الصغير بعد حد التصغير 0.43 (مثل قائمة المربعات في Q01 الجامعيين)، و375 وأكبر ما فيه ولا وحدة */
+  fitMi();
+}
+function fitMi(){
+  [].forEach.call(document.querySelectorAll("#stage .mi"), function(e){ e.style.whiteSpace = ""; if (e.parentElement && e.offsetWidth > e.parentElement.clientWidth) e.style.whiteSpace = "normal"; });
 }
 /* الخرائط والرسوم: تكبر لعرض العمود ولا تتجاوز 80% من الشاشة، وما تنقسم أبداً */
 window.smFitArt = function(){
@@ -1017,7 +1024,7 @@ window.smInit = function(){
   [].slice.call(document.querySelectorAll("[data-open]")).forEach(function(b){ b.onclick = function(){ root.classList.add("lm"); islIn(); history.replaceState(null, "", "#lesson"); scrollTo(0, 0); setTimeout(function(){ size(); onScroll(); }, 30); }; });
   var lw = document.documentElement.clientWidth;
   addEventListener("resize", function(){ var w = document.documentElement.clientWidth; if (w !== lw){ lw = w; size(); onScroll(); } });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ smFitArt(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ smFitArt(); fitMi(); });
   /* «→ العودة للاختبار» (بلاغ يوسف 2026-11-20): الدرس المفتوح من شرح سؤال أو من مراجعة النتيجة صفحة مستقلة، فالزر الذي في التطبيق يضيع.
      الموقع يحفظ قبل الانتقال localStorage «qx.backq» = {at: وقت الحفظ, l: اسم ملف الدرس المفتوح, ...بياناته}، والزر يرجع إلى ../#backq والموقع يكمل.
      يطلع فقط في نفس الدرس وخلال 24 ساعة (مدة جلسة الاختبار المحفوظة). وqx.js يجعله قابلاً للسحب مثل التطبيق */
