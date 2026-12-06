@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"H4TwOKRCff30a1Fk","src":"full.dat?v=66d72e0947db","keys":null,"plus":{"it":120000,"iv":"H0Cw/z4P7BxmJs1G","src":"full2.dat?v=ade1d9bf5763","keys":null},"keysSrc":"lock-keys2.json?v=1ug6duw"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"NKXfGFBz9mD88M+9","src":"full.dat?v=a455ef804b6f","keys":null,"plus":{"it":120000,"iv":"LeYr7T/gkRb29f2H","src":"full2.dat?v=28a766311755","keys":null},"keysSrc":"lock-keys2.json?v=15g52ix"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -1639,17 +1639,21 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
   var UQ = /^(view_pricing|pick_[a-z]+|click_[a-z]+)\/([a-z0-9]+)/;
   var ev = function (n) { send(n); try { var m = UQ.exec(n); if (!m) return; var u = m[1] + "_u/" + m[2], k = "qx.u." + u; if (!localStorage.getItem(k)) { localStorage.setItem(k, "1"); send(u); } } catch (e) {} };
   var srcCode = function () { try { return localStorage.getItem("qx.src") || ""; } catch (e) { return ""; } };
-  /* خصم الطالب 35% للقدرات العامة فقط (يوسف 2026-11-19، آلية خصم الزارع 2026-11-05 بلا الدائرة العائمة): زر فوق البطاقتين،
-     السعر القديم ينشطب بخط يترسم والجديد يعدّ نازلاً. الأسعار من sales_config (pw.promo: 57 و38)، والمرجع للبوت «gat-57/gat-38» من msg().
+  /* خصم الطالب 60% للقدرات العامة فقط (يوسف 2026-11-19، وصار 60% في 2026-12-06، آلية خصم الزارع 2026-11-05 بلا الدائرة العائمة): زر فوق البطاقتين،
+     السعر القديم ينشطب بخط يترسم والجديد يعدّ نازلاً. الأسعار من sales_config (pw.promo: 35 و23)، والمرجع للبوت «gat-35/gat-23» من msg().
      بلا موعد انتهاء؛ الإنهاء بـpromoOk. باقي المواقع promoOk = false فلا يتغير فيها شيء */
   var PROMO = { key: "qx.promo." + C.site, price: C.promo || {} }, promoBase = null;
-  var promoOk = function () { return C.site === "gat" && !!C.plus && !!(C.promo && C.promo.plus && C.promo.plan); };
+  /* رابط خصم خاص (يوسف 2026-12-06: Hateem 70%): gat/?src=hateem يطبّق نسبته تلقائياً بلا زر، والمرجع gat-<السعر>-hateem من msg().
+     الأسعار من sales_config (pw.promo.links)، والبوت يعرف الرمز من STU_LINK في products.js */
+  var LNK = (function () { if (C.site !== "gat" || !C.promo || !C.promo.links) return null; var s = ""; try { s = (new URLSearchParams(location.search).get("src") || "").toLowerCase(); } catch (e) {} if (!C.promo.links[s]) s = srcCode().toLowerCase(); var L = C.promo.links[s]; return L && L.plus && L.plan ? { code: s, pct: L.pct, plus: L.plus, plan: L.plan } : null; })();
+  if (LNK) PROMO.price = LNK;
+  var promoOk = function () { return C.site === "gat" && !!(C.promo && C.promo.plan && (C.plus ? C.promo.plus : C.promo.auto)); };   // باقة وحدة (2026-12-06): promo.auto بلا plus
   var promoOn = function () { return !!promoBase; };
   var promoSet = function (on) {
-    if (on && !promoBase) { promoBase = { plus: C.plus.price, plan: C.plan.price }; C.plus.price = PROMO.price.plus; C.plan.price = PROMO.price.plan; try { localStorage.setItem(PROMO.key, "1"); } catch (e) {} }
-    if (!on && promoBase) { C.plus.price = promoBase.plus; C.plan.price = promoBase.plan; promoBase = null; }
+    if (on && !promoBase) { promoBase = { plus: C.plus && C.plus.price, plan: C.plan.price }; if (C.plus) C.plus.price = PROMO.price.plus; C.plan.price = PROMO.price.plan; try { localStorage.setItem(PROMO.key, "1"); } catch (e) {} }
+    if (!on && promoBase) { if (C.plus) C.plus.price = promoBase.plus; C.plan.price = promoBase.plan; promoBase = null; }
   };
-  var promoSync = function () { if (!promoOk()) return promoSet(false); var f = null; try { f = localStorage.getItem(PROMO.key); } catch (e) {} if (f) promoSet(true); };
+  var promoSync = function () { if (!promoOk()) return promoSet(false); if (LNK || C.promo.auto) return promoSet(true);   /* auto: خصم للكل بلا زر (يوسف 2026-12-06) */ var f = null; try { f = localStorage.getItem(PROMO.key); } catch (e) {} if (f) promoSet(true); };
   promoSync();
   var promoApply = function () { promoSet(true); ev("promo_apply/" + C.site + "/" + (srcCode() || "")); };
   var promoAnim = function (sheet) {
@@ -1920,7 +1924,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
   function expDate() { var d = new Date(Date.now() + 3 * 36e5); d.setUTCMonth(d.getUTCMonth() + (C.site === "english2" || C.site === "islamic" ? 6 : 3));   /* الإسلامية 6 أشهر (خطة الإطلاق، products.js) */   /* الإنجليزي 6 أشهر (قرار يوسف 2026-11-11، مثل الخادم) */ return d.getUTCDate() + " " + ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"][d.getUTCMonth()] + " " + d.getUTCFullYear(); }
   function sheetHtml(reason, pick) {
     var d = daysLeft(), exp = null; try { exp = localStorage.getItem("qx.expired." + C.site); } catch (e) {}
-    var msg = function (pl) { var sc = srcCode(); return "السلام عليكم، أبغى الاشتراك في " + (/الاختباران/.test(pl.label) ? "" : (C.exam || C.examMsg) + " — ") + pl.label + " (" + pl.price + " ريال) من موقع yousefalshamrani.com/qiyas" + " — المرجع: " + C.site + "-" + pl.price + (sc ? "-" + sc : ""); };
+    var msg = function (pl) { var sc = srcCode() || (LNK ? LNK.code : ""); if (LNK && sc.toLowerCase() !== LNK.code) sc = LNK.code; return "السلام عليكم، أبغى الاشتراك في " + (/الاختباران/.test(pl.label) ? "" : (C.exam || C.examMsg) + " — ") + pl.label + " (" + pl.price + " ريال) من موقع yousefalshamrani.com/qiyas" + " — المرجع: " + C.site + "-" + pl.price + (sc ? "-" + sc : ""); };
     // خياران (2026-10-24، قرار يوسف): الخيار اللي ضغطه العميل في الموقع يطلع «تذكرة» بتفاصيله، والثاني سطر هادئ تحته يبدّل بضغطة.
     // كامل الأسئلة 89 هو الافتراضي؛ وإذا ضغط «أهم 120» (59) يطلع سطر الكامل بسنارة «+N سؤالاً بـ30 ريال فقط» (أسعار 2026-11-01).
     var S1 = { english2: "E", tarbawi: "T", step: "S", qudurat: C.plus ? "K" : "J", gat: C.plus ? "H" : "G", cog: C.plus ? "N" : "M", islamic: C.plus ? "Q" : "D" }[C.site] || C.site, S2 = { english2: "F", tarbawi: "U", qudurat: "J", gat: "G", cog: "M", islamic: "D" }[C.site];   /* الإسلامية 2026-12-05: Q الأساسي 59، وD الكامل 89 (lock.mjs وproducts.js 142f76b) */   /* المعرفية 2026-11-21: N بـ59، وM الكامل 89 (lock.mjs) */   /* العامة 2026-11-18: H بـ59، وG الكامل 89 (lock.mjs وproducts.js) */   /* القدرات 2026-11-15: K أهم 120 بـ59، وJ الكامل 89 */
@@ -1942,6 +1946,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
       O.single.title = "أهم " + N(nT) + " سؤالاً"; O.single.sub = "من الاختبارات الماضية <small class=mm>(مماثلة)</small>";
       O.single.items = ["<b>أهم " + N(nT) + " سؤالاً</b> من الاختبارات الماضية <small class=mm>(مماثلة)</small> بتصحيح فوري", QI[0], QI[2], QI[3]];
     }
+    if (C.site === "gat" && !O.plus) { O.single.title = C.plan.label; O.single.sub = C.plan.note || ""; O.single.items = (function (a) { return (a || []).map(function (x) { var s = esc(x), m = /^(\+?[\d,]+ (?:سؤال تدريبي|اختبارات محاكية|\S+)|أهم [\d,]+ \S+)/.exec(s), h = m ? "<b>" + m[1].replace(/^\+([\d,]+)/, '<bdi dir="rtl">+$1</bdi>') + "</b>" + s.slice(m[1].length) : s; return h.replace(/\s*(\([^()]*\))\s*$/, ' <small class="pw-lt">$1</small>'); }); })(C.planIncludes || C.includes); }   /* العامة باقة وحدة (2026-12-06): بطاقة الكامل بنفس بنودها */
     if ((C.site === "gat" || C.site === "cog" || C.site === "islamic") && O.plus) {   /* القدرات العامة (2026-11-18): العنوان والوصف والبنود من sales_config (pw.plus/pw.plan وincludes/planIncludes) بأعداد البيانات */
       var GI = function (a) { return (a || []).map(function (x) { var s = esc(x), m = /^(\+?[\d,]+ (?:سؤال تدريبي|اختبارات محاكية|\S+)|أهم [\d,]+ \S+)/.exec(s), h = m ? "<b>" + m[1].replace(/^\+([\d,]+)/, '<bdi dir="rtl">+$1</bdi>') + "</b>" + s.slice(m[1].length) : s;
         return h.replace(/\s*(\([^()]*\))\s*$/, ' <small class="pw-lt">$1</small>'); }); };   /* يوسف 2026-11-19: غامق ثم عادي، والمخفف للقوس فقط */
@@ -1958,7 +1963,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     var href = function (o) { return ch === "whatsapp" ? waLink(msg(o.pl)) : C.tgBot ? "https://t.me/" + esc(C.tgBot) + "?start=" + o.prod + startSrc() : "https://t.me/" + esc(C.tgUser) + "?text=" + encodeURIComponent(msg(o.pl)); };
     var was = function (k) { return promoOn() ? "<s>" + N(promoBase[k === "single" ? "plan" : k]) + "</s>" : ""; };   // سعر مشطوب: خصم الطالب في العامة فقط (2026-11-19)
     var cnt = function (k) { var kk = k === "single" ? "plan" : k; return promoOn() ? ' data-from="' + promoBase[kk] + '" data-to="' + PROMO.price[kk] + '"' : ""; };
-    var promoRow = !promoOk() ? "" : promoOn() ? '<div class="pw-promo on"><i>' + N(C.promo.pct || 35) + '%</i><span><b>طُبّق خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 35) + '%</bdi></b></span></div>' : '<button type="button" class="pw-promo" data-pw="promo"><i>' + N(C.promo.pct || 35) + '%</i><span><b>فعّل خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 35) + '%</bdi></b></span></button>';   // بلا سطر شرح تحت (يوسف 2026-11-19): «فعّل خصم الطالب 35%» فقط
+    var promoRow = !promoOk() ? "" : C.promo.auto ? '<div class="pw-promo on"><i>' + N(C.promo.pct) + '%</i><span><b>خصم <bdi dir="ltr">' + N(C.promo.pct) + '%</bdi> للجميع</b></span></div>' : LNK ? '<div class="pw-promo on"><i>' + N(LNK.pct) + '%</i><span><b>طُبّق خصمك الخاص <bdi dir="ltr">' + N(LNK.pct) + '%</bdi></b></span></div>' : promoOn() ? '<div class="pw-promo on"><i>' + N(C.promo.pct || 60) + '%</i><span><b>طُبّق خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 60) + '%</bdi></b></span></div>' : '<button type="button" class="pw-promo" data-pw="promo"><i>' + N(C.promo.pct || 60) + '%</i><span><b>فعّل خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 60) + '%</bdi></b></span></button>';   // بلا سطر شرح تحت (يوسف 2026-11-19): «فعّل خصم الطالب 35%» فقط
     var rad = function (on) { return '<span class="pw-rad' + (on ? " on" : "") + '"></span>'; };
     var altSub = !other ? "" : (C.site === "gat" || C.site === "cog" || C.site === "islamic") ? (otherKey === "plus" && C.plusExtra ? "+" + N(C.plusExtra) + " سؤالاً إضافياً مقابل " + N(other.pl.price - cur.pl.price) + (promoOn() ? " ريالاً" : " ريالاً فقط") : other.sub) : otherKey === "plus" ? "+" + N(nAll - nT) + " سؤالاً إضافياً مقابل " + N(other.pl.price - cur.pl.price) + " ريالاً فقط" : other.sub;
     return '<div class="pw-sheet pw-tk2' + (C.site === "gat" || C.site === "cog" || C.site === "islamic" ? " pw-gatS" : C.site === "qudurat" ? " pw-qdS" : "") + '" role="dialog" aria-modal="true" aria-labelledby="pw-t">' +
@@ -2615,7 +2620,7 @@ function viewHome(){
     </div></details>
     <div class="row" style="justify-content:space-between"><div id="syncline" class="sync"></div><span class="row">${window.SITE_CFG&&window.SITE_CFG.hub?`<a class="btn sm quiet" href="${window.SITE_CFG.hub}" style="text-decoration:none">كل الاختبارات</a>`:""}<button class="btn sm quiet" data-go="settings">الإعدادات والتقرير</button></span></div>
     <div class="qr-full" data-exam="tarbawi" id="qreviews" style="margin-bottom:14px"></div>
-    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 5 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
+    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 6 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
   </section>`;
 }
 function viewPlan(){
