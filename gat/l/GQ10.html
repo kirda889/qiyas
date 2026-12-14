@@ -602,6 +602,8 @@ html.dk .xex{background:linear-gradient(135deg,rgba(212,175,106,.14),rgba(212,17
 .fopts{gap:.4em!important}.fopts .opt{position:relative;padding:.35em!important}
 .fopts .opt .k{position:absolute;top:.3em;right:.3em}
 .ofig svg{max-height:5rem}#stage .ofig svg{max-height:150px}
+/* خيارات الموقف المرسومة (طلب المعرفية 2026-11-20): أربع خلايا من اليمين، والحرف تحت كل خيار بـ HTML */
+.cfo{display:grid;grid-template-columns:repeat(4,1fr);gap:.5em;margin:.5em 0 .2em;direction:rtl}.cfo .c{display:flex;flex-direction:column;align-items:center;gap:.2em;min-width:0;padding:.3em;border:1px solid var(--line);border-radius:.5em}.cfo .c b{font-size:.85em;color:var(--acc);font-weight:700;line-height:1.4}#stage.land .cfo .c b{font-size:32px}#stage.tall .cfo .c b{font-size:34px}#stage.port .cfo .c b{font-size:38px}:is(#A,#P) .cfo .c b{font-size:clamp(.85rem,1.4vw,1.1rem)}.cfo .ofig svg{max-height:4.5rem}#stage .cfo .ofig svg{max-height:140px}
 /* شرائح art (نماذج قسم الخرائط بمقاس 390×560): تتكبّر على المسرح الكبير وتصغر قليلاً على الجوال */
 .art-wrap{display:flex;justify-content:center}
 #stage.land .art{zoom:1.55}
@@ -1057,7 +1059,7 @@ function ltrx(s){s=String(s);if(s.indexOf("\u2066")>=0)return s;return s.replace
 function negx(s){s=String(s);if(s.indexOf("**")>=0)return s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");return s.replace(/(^|[\s«(])(لا|ليس|ليست|غير)(?=[\s،؟.»):]|$)/g,"$1<strong>$2</strong>")}
 function md(s){return ltrx(supx(esc(s))).replace(/\[\[(.+?)\|[^\]]*\]\]/g,"$1").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}
 var ORD=[[0,1,2,3],[2,0,3,1],[1,3,0,2]], KEYS=["أ","ب","ج","د"];
-function fig(x){return x&&x.svg?'<figure class="fig r" role="img" aria-label="'+esc(x.alt||"")+'">'+x.svg+'</figure>':''}
+function fig(x){if(x&&x.opts&&x.opts.length){return (x.stem?'<figure class="fig r" role="img" aria-label="'+esc(x.alt||"")+'">'+x.stem+'</figure>':'')+'<div class="cfo r">'+x.opts.map(function(o,k){return '<div class="c"><span class="ofig">'+o+'</span><b>('+KEYS[k]+')</b></div>'}).join("")+'</div>'}return x&&x.svg?'<figure class="fig r" role="img" aria-label="'+esc(x.alt||"")+'">'+x.svg+'</figure>':''}
 /* طبقة التصميم: تستبدل شريحة المحتوى بخريطة التنسيق إذا طابق القالب والعنوان، وإلا تبقى شريحة المحتوى (لا يضيع شيء) */
 function applyDesign(sl,ds){sl=sl.slice();var orig=sl.slice();(ds||[]).filter(function(d){return d.insertAfter!=null}).sort(function(a,b){return b.insertAfter-a.insertAfter}).forEach(function(d){var o=orig[d.insertAfter];if(o&&Object.keys(d.match).every(function(k){return o[k]===d.match[k]})){var j=sl.indexOf(o);sl.splice(j+1,0,d.slide)}});(ds||[]).filter(function(d){return d.at!=null}).forEach(function(d){var o=sl[sl.indexOf(orig[d.at])];if(o&&Object.keys(d.match).every(function(k){return o[k]===d.match[k]}))sl[sl.indexOf(o)]=d.slide;else if(window.console)console.warn("design skipped",d.at)});return sl}
 function mergeSlides(sl,G){if(!G)return sl;var seen={},ok=true;G.forEach(function(g){g.forEach(function(i){if(seen[i]||i>=sl.length)ok=false;seen[i]=1})});if(!ok||Object.keys(seen).length!==sl.length){if(window.console)console.warn("merge skipped");return sl}var out=[];G.forEach(function(g){var xs=g.map(function(i){return sl[i]});if(xs.length>1&&xs.every(function(x){return x.t==="trap"})){out.push({t:"trap",items:[].concat.apply([],xs.map(function(x){return x.items||[]}))});return}xs.forEach(function(x,k){out.push(k?Object.assign({},x,{_j:1}):x)})});return out}
@@ -1190,7 +1192,7 @@ window.gatExpand = function (sl) {
     if (x.t === "part") { pi++; cur = x; out.push(Object.assign({}, x, { _i: pi, _n: pn })); return; }
     if (x.t === "drill") {
       var Q = (((window.DRILLS || {})[x.part] || {}).lesson || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).slice(0, 5);
-      var ph = cur && cur.id === x.part ? cur.h : "";
+      var ph = cur && cur.id === x.part ? cur.h : ((window.PARTH || {})[x.part] || "");   /* الإسلامية 2026-12-04: بلا شرائح part، فعنوان القسم من الشجرة (PARTH في drills_<ID>.js) */
       if (!Q.length) { out.push({ t: "dq", part: x.part, ph: ph, k: 0, n: 0 }); return; }
       Q.forEach(function (q, k) { out.push({ t: "dq", part: x.part, ph: ph, q: q, k: k + 1, n: Q.length }); });
       return;
@@ -1209,7 +1211,7 @@ window.gatSolve = function (x) {
   return x.solve && x.solve.length ? '<div class="ideas slv r">' + x.solve.map(function (t) { return '<div class="idea"><div class="ix ib" aria-hidden="true"></div><p>' + md(t) + '</p></div>'; }).join("") + '</div>' : "";
 };
 window.gatQ = function (q, kick, sec, last) {
-  var kind = q.kind && q.kind !== "تدريبي" ? " · " + esc(q.kind) : "";
+  var kind = q.kind && q.kind !== "تدريبي" ? (window.DQ_KINDLINE ? '<span style="display:block">' + esc(q.kind) + "</span>" : " · " + esc(q.kind)) : "";   /* DQ_KINDLINE (الإسلامية 2026-12-04، ملاحظة المدير): وسم المصدر في سطر مستقل تحت رأس التدريب، فما ينكسر وسطه */
   return '<div class="in gq"' + (sec ? ' data-sec="' + esc(sec) + '" data-drill="' + esc(sec) + '"' : "") + ' data-qid="' + esc(q.id) + '"><div class="kick r">' + kick + kind + '</div>'
     + (q.passage_id ? '<button type="button" class="psb r" data-ctx="' + esc(q.passage_id) + '">اعرض القطعة</button>' : "")
     + '<p class="qs r">' + ltrx(supx(negx(esc(q.stem)))) + '</p>' + (q.figure && q.figure.svg ? fig(q.figure) : "")
@@ -1222,7 +1224,7 @@ window.gatSlide = function (x) {
   if (x.t === "part") return { c: "part", h: '<div class="in" data-pid="' + esc(x.id) + '"><div class="kick r">القسم ' + x._i + ' من ' + x._n + '</div><h2 class="h h1 r">' + esc(x.h) + '</h2></div>' };
   if (x.t === "dq") {
     if (!x.q) return { c: "quiz dq", h: '<div class="in"><div class="kick r">تدريب القسم</div><p class="lead r">أسئلة التدريب لهذا القسم قيد الكتابة.</p></div>' };
-    return { c: "quiz dq", h: gatQ(x.q, "تدريب: " + esc(x.ph) + " · " + x.k + " من " + x.n, x.part, x.k === x.n) };
+    return { c: "quiz dq", h: gatQ(x.q, "تدريب" + (x.ph ? ": " + esc(x.ph) : "") + " · " + x.k + " من " + x.n, x.part, x.k === x.n) };
   }
   if (x.t === "lq") return { c: "quiz lq", h: gatQ(x.q, "اختبر نفسك · " + x.k + " من " + x.n, "", false) };
   /* نصف الدرس (2026-11-19، طلب يوسف عبر الموقع): آخر شريحة في <ID>.half.html. الزر يفتح نافذة الاشتراك في الموقع (parent.PW) أو يروح لها */
@@ -1386,5 +1388,5 @@ Promise.resolve([splitParts(mergeSlides(gatExpand(applyDesign(window.SLIDES.GQ10
   A.hidden=true;B.hidden=false;layout(); fitArt(); psbLabels(); addEventListener("resize",fitArt); go(0); window.READY=true;if(window.smInit)smInit();
 });
 })();
-}</script><script>(function(){var K=null;try{K=window.parent!==window&&window.parent.QDK}catch(e){}try{K=K||localStorage.getItem("qx.qdk.gat")}catch(e){}function no(m){if(document.documentElement.classList.contains("qx-lk"))return;document.body.innerHTML='<p style="font:600 1.05rem/1.9 system-ui;text-align:center;padding:48px 20px;direction:rtl">'+m+'</p>'}if(!K){no("هذا الدرس ضمن اشتراك القدرات العامة. افتحه من صفحة الدروس بعد إدخال الكود.");return}fetch("GQ10.dat?v=c2d4b611e6").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b);return crypto.subtle.importKey("raw",Uint8Array.from(atob(K),function(c){return c.charCodeAt(0)}),"AES-GCM",false,["decrypt"]).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},k,u.slice(12))})}).then(function(p){return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}).then(function(js){(0,eval)(js);window.__deckMain()}).catch(function(){no("تعذّر فتح الدرس. تأكد من النت ثم أعد فتحه.")})})()</script>
+}</script><script>(function(){var K=null;try{K=window.parent!==window&&window.parent.QDK}catch(e){}try{K=K||localStorage.getItem("qx.qdk.gat")}catch(e){}function no(m){if(document.documentElement.classList.contains("qx-lk"))return;document.body.innerHTML='<p style="font:600 1.05rem/1.9 system-ui;text-align:center;padding:48px 20px;direction:rtl">'+m+'</p>'}if(!K){no("هذا الدرس ضمن اشتراك القدرات العامة. افتحه من صفحة الدروس بعد إدخال الكود.");return}fetch("GQ10.dat?v=79c16a9a09").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b);return crypto.subtle.importKey("raw",Uint8Array.from(atob(K),function(c){return c.charCodeAt(0)}),"AES-GCM",false,["decrypt"]).then(function(k){return crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},k,u.slice(12))})}).then(function(p){return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}).then(function(js){(0,eval)(js);window.__deckMain()}).catch(function(){no("تعذّر فتح الدرس. تأكد من النت ثم أعد فتحه.")})})()</script>
 <style id="day-a-l">:root:where([data-theme="light"]) .qx-dkl .qx-dki{background:#0F1B2A!important;color:#FFFFFF!important}:root:where([data-theme="light"]) .qx-dkl button.on{background:color-mix(in srgb,#5F7590 16%,#FFFFFF)!important}:root:where([data-theme="light"]) .qx-dkl button:hover{background:color-mix(in srgb,#5F7590 9%,#FFFFFF)!important}@media (prefers-color-scheme: light){:root:where(:not([data-theme])) .qx-dkl .qx-dki{background:#0F1B2A!important;color:#FFFFFF!important}:root:where(:not([data-theme])) .qx-dkl button.on{background:color-mix(in srgb,#5F7590 16%,#FFFFFF)!important}:root:where(:not([data-theme])) .qx-dkl button:hover{background:color-mix(in srgb,#5F7590 9%,#FFFFFF)!important}}</style></body></html>

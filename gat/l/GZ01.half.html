@@ -1489,7 +1489,7 @@ window.gatExpand = function (sl) {
     if (x.t === "part") { pi++; cur = x; out.push(Object.assign({}, x, { _i: pi, _n: pn })); return; }
     if (x.t === "drill") {
       var Q = (((window.DRILLS || {})[x.part] || {}).lesson || []).slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).slice(0, 5);
-      var ph = cur && cur.id === x.part ? cur.h : "";
+      var ph = cur && cur.id === x.part ? cur.h : ((window.PARTH || {})[x.part] || "");   /* الإسلامية 2026-12-04: بلا شرائح part، فعنوان القسم من الشجرة (PARTH في drills_<ID>.js) */
       if (!Q.length) { out.push({ t: "dq", part: x.part, ph: ph, k: 0, n: 0 }); return; }
       Q.forEach(function (q, k) { out.push({ t: "dq", part: x.part, ph: ph, q: q, k: k + 1, n: Q.length }); });
       return;
@@ -1508,7 +1508,7 @@ window.gatSolve = function (x) {
   return x.solve && x.solve.length ? '<div class="ideas slv r">' + x.solve.map(function (t) { return '<div class="idea"><div class="ix ib" aria-hidden="true"></div><p>' + md(t) + '</p></div>'; }).join("") + '</div>' : "";
 };
 window.gatQ = function (q, kick, sec, last) {
-  var kind = q.kind && q.kind !== "تدريبي" ? " · " + esc(q.kind) : "";
+  var kind = q.kind && q.kind !== "تدريبي" ? (window.DQ_KINDLINE ? '<span style="display:block">' + esc(q.kind) + "</span>" : " · " + esc(q.kind)) : "";   /* DQ_KINDLINE (الإسلامية 2026-12-04، ملاحظة المدير): وسم المصدر في سطر مستقل تحت رأس التدريب، فما ينكسر وسطه */
   return '<div class="in gq"' + (sec ? ' data-sec="' + esc(sec) + '" data-drill="' + esc(sec) + '"' : "") + ' data-qid="' + esc(q.id) + '"><div class="kick r">' + kick + kind + '</div>'
     + (q.passage_id ? '<button type="button" class="psb r" data-ctx="' + esc(q.passage_id) + '">اعرض القطعة</button>' : "")
     + '<p class="qs r">' + ltrx(supx(negx(esc(q.stem)))) + '</p>' + (q.figure && q.figure.svg ? fig(q.figure) : "")
@@ -1521,7 +1521,7 @@ window.gatSlide = function (x) {
   if (x.t === "part") return { c: "part", h: '<div class="in" data-pid="' + esc(x.id) + '"><div class="kick r">القسم ' + x._i + ' من ' + x._n + '</div><h2 class="h h1 r">' + esc(x.h) + '</h2></div>' };
   if (x.t === "dq") {
     if (!x.q) return { c: "quiz dq", h: '<div class="in"><div class="kick r">تدريب القسم</div><p class="lead r">أسئلة التدريب لهذا القسم قيد الكتابة.</p></div>' };
-    return { c: "quiz dq", h: gatQ(x.q, "تدريب: " + esc(x.ph) + " · " + x.k + " من " + x.n, x.part, x.k === x.n) };
+    return { c: "quiz dq", h: gatQ(x.q, "تدريب" + (x.ph ? ": " + esc(x.ph) : "") + " · " + x.k + " من " + x.n, x.part, x.k === x.n) };
   }
   if (x.t === "lq") return { c: "quiz lq", h: gatQ(x.q, "اختبر نفسك · " + x.k + " من " + x.n, "", false) };
   /* نصف الدرس (2026-11-19، طلب يوسف عبر الموقع): آخر شريحة في <ID>.half.html. الزر يفتح نافذة الاشتراك في الموقع (parent.PW) أو يروح لها */
