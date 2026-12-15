@@ -11,3 +11,11 @@
 .dv .dk{opacity:0}
 html.dark .dv .dk{opacity:1}
 html.dark .dv .lt{opacity:0}
+
+/* لقطات رسائل المشتركين (يوسف 2026-12-15): الرقم وصورة الحساب مغبّشة */
+.q-proofs{display:flex;gap:16px;justify-content:center;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 24px;max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.q-proofs::-webkit-scrollbar{display:none}
+.q-proof{flex:0 0 min(78vw,340px);scroll-snap-align:center;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.14);line-height:0}
+.q-proof img{width:100%;height:auto;display:block}
+@media (min-width:760px){.q-proofs{overflow:visible}}
+.q-proofs__h{text-align:center;font-size:1.3rem;font-weight:700;margin:44px 20px 6px;color:inherit}
