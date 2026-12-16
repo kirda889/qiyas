@@ -38,3 +38,64 @@
   if (X === "1" || X === "2") document.documentElement.classList.add("x" + X);
   window.ISL_EXAM = X === "1" || X === "2" ? X : null;
 })();
+/* تتبع اختيار الاختبار في الفهرس والعدّاد و«الدرس التالي»، وزر العودة للموقع (تنسيق الإسلامية 2026-12-16؛ عين الموقع، العيبان 3 و7؛ عقد ops/handoff/موقع-الإسلامية.md §2).
+   window.ISLX = وسم اختبار كل درس من بيانات التطبيق (LESSONS[].ex)، يكتبه بناء.py قبل هذا الملف.
+   مع اختيار اختبار: الفهرس دروس اختباره بس، بأرقام التطبيق نفسها (A01 = 17 في الاختبار 1)، والعدد M = الجاهزة بس (مثل lessons_ready في التطبيق: 42 و67)،
+   والدروس «قريباً» تبقى آخر القائمة باهتة كما في التطبيق. و«الدرس التالي» يتخطى دروس الاختبار الآخر. بلا اختيار: كل شي مثل قبل.
+   الزر «→ العودة للدروس» يرجع إلى ../#lessons (التطبيق فوق مجلد l/، نفس عقد rakhsa-islamic/build.py و«إغلاق الدرس»)،
+   ويطلع بس في الصفحة المستقلة: لا داخل التطبيق (embed=1 أو إطار)، ولا مع زر «العودة للاختبار» */
+(function(){
+  var X = window.ISL_EXAM, EX = window.ISLX || {}, ALL = window.SMLIST || [], ME = window.SMID, Q = location.search || "", APP = "../#lessons";
+  var EMB = /[?&]embed=1(?:&|$)/.test(Q); try { EMB = EMB || window.parent !== window; } catch (e) { EMB = true; }
+  var L = ALL, MINE = null, M = 0, POS = 0;
+  ALL.forEach(function(x){ if (x.id === ME) POS = x.n; });
+  if (X){
+    L = ALL.filter(function(x){ return (EX[x.id] || ["1", "2"]).indexOf(X) >= 0; }).map(function(x, k){ return Object.assign({}, x, { n: k + 1, n0: x.n }); });
+    window.SMLIST = L;
+    M = L.filter(function(x){ return !x.soon; }).length;
+    L.forEach(function(x){ if (x.id === ME) MINE = x; });
+  }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function renum(root, a, b){   /* «الدرس 19» ← «الدرس 17» في نصوص الغلاف والخاتمة فقط، ونص الشرح ما يُلمس */
+    if (!root) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, re = new RegExp("(الدرس\\s)" + a + "(?!\\d)", "g");
+    while ((n = tw.nextNode())) { if (re.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(re, "$1" + b); re.lastIndex = 0; }
+  }
+  function after(){
+    if (X){
+      var lab = MINE ? "الدرس " + MINE.n + " من " + M : "دروس اختبارك " + M;
+      [].forEach.call(document.querySelectorAll(".qx-dkpt"), function(e){ e.textContent = lab; });
+      var pill = document.getElementById("openDrawer"); if (pill) pill.textContent = pill.textContent.replace(/الدرس \d+ من \d+/, lab);
+      var LN = String(window.LNUM || POS);
+      if (MINE && LN !== String(MINE.n)){
+        [].forEach.call(document.querySelectorAll(".sl.cover, #home"), function(r){ renum(r, LN, MINE.n); });
+        [].forEach.call(document.querySelectorAll(".sl.cover .bign, #home .card .n"), function(e){ if (e.textContent.trim() === LN) e.textContent = String(MINE.n); });
+      }
+      /* «الدرس التالي»: أول درس جاهز بعده في قائمة اختباره */
+      var E = document.getElementById("smEnd");
+      if (E && E.querySelector(".nextL")){
+        var k0 = MINE ? L.indexOf(MINE) : -1, nx = null;
+        L.forEach(function(x, k){ if (!nx && !x.soon && x.file && (MINE ? k > k0 : x.n0 > POS)) nx = x; });
+        E.textContent = "";
+        E.appendChild(el("div", "k", "انتهى الدرس " + (MINE ? MINE.n : LN)));
+        E.appendChild(el("div", "t", nx ? "أحسنت، الدرس التالي جاهز" : "أنهيت دروس التربية الإسلامية " + X));
+        var a = el("a", "nextL", nx ? "الدرس التالي: " + nx.title + " " : "رجوع إلى الدروس ");
+        a.href = nx ? nx.file + Q : APP; if (!nx) a.target = "_top";
+        var ar = el("span", "", "←"); ar.setAttribute("aria-hidden", "true"); a.appendChild(ar); E.appendChild(a);
+        if (nx) E.appendChild(el("small", "", "الدرس " + nx.n + " من " + M));
+      }
+    }
+    /* التنقل من الفهرس يحفظ معاملات الرابط (embed وexam)، والدروس «قريباً» والدرس الحالي ما تنتقل (نفس sm.js) */
+    if (Q){
+      var dk = document.querySelector(".qx-dk");
+      if (dk) dk.addEventListener("click", function(e){ var b = e.target.closest("[data-lesson]"); if (!b) return;
+        var x = null; (window.SMLIST || []).forEach(function(y){ if (y.id === b.dataset.lesson) x = y; });
+        e.stopPropagation(); if (x && !x.soon && x.file && x.id !== ME) location.href = x.file + Q; }, true);
+    }
+    if (!EMB && !document.getElementById("backq") && !document.getElementById("islApp")){
+      var ba = el("a", "islApp", "→ العودة للدروس"); ba.id = "islApp"; ba.href = APP; document.body.appendChild(ba);
+    }
+  }
+  var si = window.smInit;
+  window.smInit = function(){ var r = si && si.apply(this, arguments); try { after(); } catch (e) { if (window.console) console.error(e); } return r; };
+})();
