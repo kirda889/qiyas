@@ -681,6 +681,10 @@ html.x1 .sl.ex2,html.x2 .sl.ex1,html.x1 .sl.ex2+.smsep,html.x2 .sl.ex1+.smsep{di
 html:not(.dk) #smEnd .nextL,html:not(.dk) #stage .cta button.main{background:#846829}
 html:not(.dk) #smEnd .nextL{box-shadow:0 10px 24px rgba(132,104,41,.28)}
 html:not(.dk) #stage .kick,html.sm:not(.dk) .qx-dkclose{color:#846829}
+/* الباقي (مدير الإسلامية 2026-12-17): رؤوس جدول المقارنة، ونص «مهم» (strong)، وحروف الخيارات، وأرقام الخطوات كلها من --acc، فالفاتح كله بالذهبي الأغمق. الليلي (html.dk) والخرائط (--accent) ما تتغير */
+html:not(.dk){--acc:#846829}
+/* زر «العودة للاختبار» نصه داكن على --acc: على الذهبي الأغمق 3.04، فالنص أبيض في الفاتح (5.3) */
+html:not(.dk) .backq{color:#fff}
 /* أرقام الفهرس في الفقاعة: لون المجال على درجته الخفيفة كان 2.07 إلى 2.68 في الليلي. الليلي بدرجة فاتحة من لون المجال، والفاتح بدرجة أغمق،
    والدرس الحالي (رقم أبيض على لون المجال) بلون المجال مغمّق حتى الذهبي (الفقه) يتجاوز 4.5 */
 html.dk .qx-dki{color:color-mix(in srgb,var(--c) 42%,#fff)}
