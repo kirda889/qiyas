@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"74c//TEj6NK27aTC","src":"full.dat?v=ed9629e12d5a","keys":null,"plus":{"it":120000,"iv":"1htN/IzCkrF6UFPG","src":"full2.dat?v=9dc7814b5e69","keys":null},"keysSrc":"lock-keys2.json?v=b0otex"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"74c//TEj6NK27aTC","src":"full.dat?v=ed9629e12d5a","keys":null,"plus":{"it":120000,"iv":"1htN/IzCkrF6UFPG","src":"full2.dat?v=9dc7814b5e69","keys":null},"keysSrc":"lock-keys2.json?v=1g0oqwn"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -1630,7 +1630,9 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
   function fullBtn() { return C.plus ? "افتح كامل الأسئلة · " + N(C.plus.price) + " ريال" : "افتح النسخة الكاملة · " + N(C.plan.price) + " ريال"; }
   var N = function (n) { return Number(n).toLocaleString("en-US"); };
   /* تمييز عدد الأسئلة في العربية فقط (مدير العربية 2026-12-09): 3–10 أسئلة، 11+ سؤالاً؛ المواقع الثانية كما هي */
-  var NQ = function (n) { n = Number(n) || 0; if (!window.__PWCFG || window.__PWCFG.site !== "arabic") return N(n) + " سؤالاً"; var r = n % 100; return n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : N(n) + (r >= 3 && r <= 10 ? " أسئلة" : n >= 100 && r <= 2 ? " سؤال" : " سؤالاً"); };
+  var NQ = function (n) { n = Number(n) || 0; if (!window.__PWCFG || (window.__PWCFG.site !== "arabic" && window.__PWCFG.site !== "islamic")) return N(n) + " سؤالاً";   /* والإسلامية (2026-12-17، «10 سؤالاً») */ var r = n % 100; return n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : N(n) + (r >= 3 && r <= 10 ? " أسئلة" : n >= 100 && r <= 2 ? " سؤال" : " سؤالاً"); };
+  /* عدد المحاكيات (مدير الإسلامية 2026-12-17، عين الموقع: «2 اختبارات»): 1 «اختبار محاكٍ»، 2 «اختباران محاكيان»، والباقي كما كان حرفياً (المواقع الثانية 3 أو 4) */
+  var MW = function (n) { n = n || 3; return n === 1 ? "اختبار محاكٍ" : n === 2 ? "اختباران محاكيان" : N(n) + " اختبارات محاكية"; };
   var LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
   var WA = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4 5.2 5.2 0 0 0 3.2.6 2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
   var TG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.6zM9.6 14.3l-.4 4-1.4-4.6 10.8-6.8-9 7.4z"/></svg>';
@@ -1787,6 +1789,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     ":root[data-theme=dark] .pw-wa{color:#7BD8A2;border-color:#3FB873}",
     ".pw-gos{display:grid;gap:6px;flex:none}.pw-p .pw-go.tg{background:#229ED9}.pw-gos .pw-go{justify-content:center;min-height:38px}",
     ".pw-steps{margin:2px 0 12px;font-size:.84rem;opacity:.8;line-height:1.7}",
+    ".pw-pm{margin:6px 0 0;text-align:center;font-size:.78rem;line-height:1.5;opacity:.8}",
     ".pw-save{display:block;font-size:.78rem;font-weight:700;color:var(--accent-text,var(--accent,#1F6B4C));opacity:1!important}",
     ".pw-ok{margin:0 0 8px;font-size:.86rem;font-weight:600;color:var(--good,#1B7A4A)}",
     ".pw-res{border:1px solid color-mix(in srgb,var(--accent,#1F6B4C) 30%,transparent);background:color-mix(in srgb,var(--accent,#1F6B4C) 6%,transparent);border-radius:18px;padding:14px 16px;display:grid;gap:8px}",
@@ -1896,7 +1899,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
       a.href = "/qiyas/pay/?p=" + prod + (stu ? "&stu=1" : "") + (/^https:\/\/(wa\.me|t\.me)\//.test(bank) ? "&b=" + encodeURIComponent(bank) : ""); a.removeAttribute("target"); a.dataset.ch = "card";
       var ap = apOK() && !!PK && price > 0;
       a.classList.add("pw-pay1"); if (ap) a.classList.add("pw-pay2");   // pw-pay2: الزر الأصلي يُخفى (يبقى لقراءة data-plan في الكود القديم) ويحل محله «طرق دفع أخرى» بحدود
-      a.innerHTML = '<span class="pw-pl">ادفع</span>';
+      a.innerHTML = '<span class="pw-pl">ادفع' + (C.payUx && price > 0 ? " " + N(price) + " ريال" : "") + '</span>';   /* السعر داخل الزر (payUx: الإسلامية، عين الموقع 2026-12-16) */
       var after = a;
       if (ap) {
         var box = document.createElement("div"); box.className = "pw-apw"; a.parentNode.insertBefore(box, a);
@@ -1908,6 +1911,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
         sf.onclick = function () { var u = "https://yousefalshamrani.com" + a.getAttribute("href"); ev("pay_safari/" + String(prod).toLowerCase()); try { if (navigator.clipboard) navigator.clipboard.writeText(u); } catch (e) {} sf.textContent = "نسخنا الرابط: لو ما انفتح سفاري، الصقه فيه"; location.href = "x-safari-" + u; };
         a.after(sf); after = sf;
       }
+      if (C.payUx) { var pmL = document.createElement("p"); pmL.className = "pw-pm"; pmL.textContent = "مدى · آبل باي · بطاقة، والكود يظهر لك فوراً"; after.after(pmL); after = pmL; }   /* طرق الدفع ظاهرة تحت الزر (payUx) */
       // الترتيب تحت الأسعار (يوسف 2026-12-01): آبل باي أو «ادفع» ← Powered by Moyasar ← «طرق دفع أخرى» ← خانة الكود ← «يظل اشتراكك شغّال…» (هدف: الكود في أول شاشة)
       // طبقة pw_apple.js تعيد «يظل اشتراكك…» بعد الزر الأصلي عند إعادة رسم النافذة (زر الطالب)، فنعيد الترتيب بعد الرسم أيضاً
       var order = function () { if (!after.isConnected) return; var sh = after.closest(".pw-sheet") || dim, cb = sh.querySelector("#pw-cb"), pm = sh.querySelector("#pw-m"), hr = sh.querySelector(".pw-hr.ap-hr"), ex = sh.querySelector(".pw-exp");
@@ -1967,7 +1971,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     var cnt = function (k) { var kk = k === "single" ? "plan" : k; return promoOn() ? ' data-from="' + promoBase[kk] + '" data-to="' + PROMO.price[kk] + '"' : ""; };
     var promoRow = !promoOk() ? "" : C.promo.auto ? '<div class="pw-promo on"><i>' + N(C.promo.pct) + '%</i><span><b>خصم <bdi dir="ltr">' + N(C.promo.pct) + '%</bdi> للجميع</b></span></div>' : LNK ? '<div class="pw-promo on"><i>' + N(LNK.pct) + '%</i><span><b>طُبّق خصمك الخاص <bdi dir="ltr">' + N(LNK.pct) + '%</bdi></b></span></div>' : promoOn() ? '<div class="pw-promo on"><i>' + N(C.promo.pct || 60) + '%</i><span><b>طُبّق خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 60) + '%</bdi></b></span></div>' : '<button type="button" class="pw-promo" data-pw="promo"><i>' + N(C.promo.pct || 60) + '%</i><span><b>فعّل خصم الطالب <bdi dir="ltr">' + N(C.promo.pct || 60) + '%</bdi></b></span></button>';   // بلا سطر شرح تحت (يوسف 2026-11-19): «فعّل خصم الطالب 35%» فقط
     var rad = function (on) { return '<span class="pw-rad' + (on ? " on" : "") + '"></span>'; };
-    var altSub = !other ? "" : (C.site === "gat" || C.site === "cog" || C.site === "islamic" || C.site === "arabic") ? (otherKey === "plus" && C.plusExtra ? "+" + N(C.plusExtra) + " سؤالاً إضافياً مقابل " + N(other.pl.price - cur.pl.price) + (promoOn() ? " ريالاً" : " ريالاً فقط") : other.sub) : otherKey === "plus" ? "+" + N(nAll - nT) + " سؤالاً إضافياً مقابل " + N(other.pl.price - cur.pl.price) + " ريالاً فقط" : other.sub;
+    var altSub = !other ? "" : (C.site === "gat" || C.site === "cog" || C.site === "islamic" || C.site === "arabic") ? (otherKey === "plus" && C.plusExtra ? (C.plusExtraTxt ? esc(C.plusExtraTxt) : "+" + N(C.plusExtra) + " سؤالاً إضافياً") + " مقابل " + N(other.pl.price - cur.pl.price) + (promoOn() ? " ريالاً" : " ريالاً فقط") : other.sub) : otherKey === "plus" ? "+" + N(nAll - nT) + " سؤالاً إضافياً مقابل " + N(other.pl.price - cur.pl.price) + " ريالاً فقط" : other.sub;
     return '<div class="pw-sheet pw-tk2' + (C.site === "gat" || C.site === "cog" || C.site === "islamic" || C.site === "arabic" ? " pw-gatS" : C.site === "qudurat" ? " pw-qdS" : "") + '" role="dialog" aria-modal="true" aria-labelledby="pw-t">' +
       '<div class="pw-tkk"><span>' + esc(C.exam) + '</span><span class="pw-tkd"><button class="pw-x" data-pw="close" aria-label="إغلاق">✕</button></span></div>' +   // «عندي كود» حُذف من الرأس (يوسف 2026-11-08ب): خانة الكود ظاهرة تحت
       '<h2 id="pw-t">' + (C.site === "step" ? "افتح الدليل كاملاً" : "جهّز مقعدك في الاختبار") + '</h2>' +
@@ -2092,7 +2096,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     afterDiag: function (weak) {
       addCss();
       return '<div class="pw-banner"><p><b>خطتك من نتيجتك:</b> أضعف المعايير عندك ' + weak.map(function (w) { return "<b>" + esc(w) + "</b>"; }).join("، ") +
-        ". النسخة الكاملة تعالجها بدروسها كاملة، و " + N(C.qTotal) + " سؤالاً، و " + N(C.nMock || 3) + " اختبارات محاكية.</p>" +
+        ". النسخة الكاملة تعالجها بدروسها كاملة، و " + N(C.qTotal) + " سؤالاً، و " + MW(C.nMock) + ".</p>" +
         '<div class="pw-row"><button class="pw-btn" onclick="PW.open(\'خطة علاج نقاط ضعفك\')">افتح النسخة الكاملة</button></div></div>';
     },
     afterTest: function (score, cor, total, doms) {
@@ -2101,21 +2105,21 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
       var lvl = score >= 80 ? "خبير" : score >= 70 ? "متقدم" : score >= 50 ? "ممارس" : "دون ممارس";
       var head = score < 50 ? "درجتك " + N(score) + "%، والنجاح من 50%. ينقصك " + ans(need(50)) + " صحيحة للنجاح، و" + ans(need(70)) + " لمستوى متقدم."
         : score < 70 ? "ناجح بنسبة " + N(score) + "% (مستوى ممارس). باقي " + ans(need(70)) + " وتصير متقدم."
-        : "مستوى " + lvl + " بنسبة " + N(score) + "%. " + (C.nMock ? "الاختبارات المحاكية (" + N(C.mockQ) + " سؤالاً لكل واحد)" : "المحاكيات الثلاث (88 سؤالاً لكل واحد)") + " تعطيك مستواك المتوقع وتتأكد أنه ثابت.";   /* القدرات 2026-11-15: 4 محاكيات × 120 */
+        : "مستوى " + lvl + " بنسبة " + N(score) + "%. " + (C.nMock === 1 ? "الاختبار المحاكي (" + N(C.mockQ) + " سؤالاً) يعطيك" : (C.nMock ? "الاختبارات المحاكية (" + N(C.mockQ) + " سؤالاً لكل واحد)" : "المحاكيات الثلاث (88 سؤالاً لكل واحد)") + " تعطيك") + " مستواك المتوقع وتتأكد أنه ثابت.";   /* القدرات 2026-11-15: 4 محاكيات × 120 */
       var w = (doms || []).slice().sort(function (x, y) { return y.w * (1 - y.c / Math.max(1, y.n)) - x.w * (1 - x.c / Math.max(1, x.n)); })[0];
       var rest = Math.max(0, (C.similarTotal || 0) - (C.similar || []).length);
       var pd = perDay();
       return '<div class="pw-res"><p><b>' + head + '</b></p>' +
         (w ? '<p>أكبر مجال يرفع درجتك: <b>' + esc(w.name) + '</b>، وزنه ' + N(w.w) + '% من الاختبار، وأجبت فيه ' + N(w.c) + ' من ' + N(w.n) + '.</p>' : "") +
         '<button class="pw-btn" onclick="PW.open(\'!درجتك في الاختبار المجاني ' + N(score) + '%. هذا ما يفتحه الاشتراك:\')">' + fullBtn() + '</button>' +
-        '<small>كل أسئلة ' + (C.plusSub ? 'الاختبارات الماضية' : 'الخمس سنوات الماضية') + ' (أكثر من ' + N(Math.floor((C.similarTotal || 0) / 100) * 100) + ') بشرحها + ' + N(C.nMock || 3) + ' اختبارات محاكية للاختبار الحقيقي (' + N(C.mockQ || 88) + ' سؤالاً)' + (pd ? ' · تقريباً ' + N(pd) + ' ريال لليوم' : "") + '</small>' +
+        '<small>' + (C.afterTestSub ? esc(C.afterTestSub) : 'كل أسئلة ' + (C.plusSub ? 'الاختبارات الماضية' : 'الخمس سنوات الماضية') + ' (أكثر من ' + N(Math.floor((C.similarTotal || 0) / 100) * 100) + ') بشرحها + ' + N(C.nMock || 3) + ' اختبارات محاكية للاختبار الحقيقي (' + N(C.mockQ || 88) + ' سؤالاً)') + (pd ? ' · تقريباً ' + N(pd) + ' ريال لليوم' : "") + '</small>' +
         '<small>أو كمّل مجاناً: <a href="#" onclick="startTest(\'diag\');return false">الاختبار التشخيصي، 40 سؤالاً جديدة</a></small></div>';
     },
     bankNudge: function (k, total) {
       addCss(); var rest = Math.max(0, (C.similarTotal || 0) - total);
       if (total > 30 && k === 20) return '<p class="pw-nudge">حلّيت 20 من ' + N(total) + ' سؤالاً المجانية. في النسخة الكاملة ' + N(rest) + ' سؤالاً غيرها بنفس الشرح. <a href="#" onclick="PW.open(\'بقية أسئلة الاختبارات الماضية\');return false">شوف ما فيها</a></p>';
       var mid = total > 30 ? 40 : Math.round(total / 2);   // المجاني 20 (2026-10-23): العرض الهادئ في المنتصف، والنهاية لها عرضها
-      if (k === mid && k < total) return '<p class="pw-nudge">باقي ' + NQ(total - mid) + ' مجانياً. وبعدها تكمل على كامل أسئلة ' + (C.plusSub ? 'الاختبارات الماضية' : 'الخمس سنوات الماضية') + ' (أكثر من ' + N(Math.floor((C.similarTotal || 0) / 100) * 100) + ' سؤال) بـ' + N((C.plus || C.plan).price) + ' ريال، مع ضمان 3 أيام. <a href="#" onclick="PW.open(\'!وش في الاشتراك\');return false">شوف ما فيه</a></p>';
+      if (k === mid && k < total) return '<p class="pw-nudge">باقي ' + NQ(total - mid) + ' مجانياً. وبعدها تكمل على ' + (C.nudgeAll ? esc(C.nudgeAll) : 'كامل أسئلة ' + (C.plusSub ? 'الاختبارات الماضية' : 'الخمس سنوات الماضية') + ' (أكثر من ' + N(Math.floor((C.similarTotal || 0) / 100) * 100) + ' سؤال)') + ' بـ' + N((C.plus || C.plan).price) + ' ريال، مع ضمان 3 أيام. <a href="#" onclick="PW.open(\'!وش في الاشتراك\');return false">شوف ما فيه</a></p>';
       return "";
     },
     similar: C.similar || [],
@@ -2128,6 +2132,9 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
       var simAll = function () { var qT = Math.floor((C.qTotal || 0) / 100) * 100, sT = Math.floor((C.similarTotal || 0) / 100) * 100, sub = C.plusSub || "من الخمس سنوات الماضية";
         return sT >= qT ? "أكثر من " + N(sT) + " سؤال " + sub : "أكثر من " + N(qT) + " سؤال، منها أكثر من " + N(sT) + " " + sub; };
       addCss(); var n = (C.similar || []).length, pd = perDay();
+      if (C.simDone) return '<div class="pw-banner"><p>' + C.simDone.head + '</p><p>' + C.simDone.body + '</p>' +   /* الإسلامية (2026-12-17): الكامل والأساسي بأرقام الاختبار المختار، بلا «أهم 120» */
+        '<p class="small pw-proof" hidden></p>' + '<p class="small">ضمان 3 أيام: إذا ما ناسبك المحتوى يرجع لك المبلغ كاملاً.</p>' + (setTimeout(fillProof, 60), "") +
+        '<div class="pw-row"><button class="pw-btn" onclick="PW.open(\'!أنهيت الأسئلة المجانية، اختر اللي يناسب وقتك\')">اختر اشتراكك</button><button class="pw-btn q" onclick="startTest(\'diag\')">أو اختبر نفسك في التشخيصي مجاناً</button></div></div>';
       return '<div class="pw-banner"><p>أحسنت، أنهيت ' + NQ(n) + ' من الاختبارات الماضية. تكمل على:</p>' +
         '<p>• <b>كامل الأسئلة</b> (' + simAll() + ') مقابل ' + N((C.plus || C.plan).price) + ' ريالاً' + (C.plus && C.plan && C.plus.price !== C.plan.price ? '<br>• أو <b>أهم ' + N(C.tierN || 120) + ' سؤالاً</b> مقابل ' + N(C.plan.price) + ' ريالاً، وفي الاثنين ' + (C.bothInc || 'الملزمة والاختبارات المحاكية') : '') + '.</p>' +   /* «أهم 120» بس للي عنده خياران في البيانات (STEP خيار واحد بـ29، مدير قياس 2026-11-19) */
         '<p class="small pw-proof" hidden></p>' + '<p class="small">ضمان 3 أيام: إذا ما ناسبك المحتوى يرجع لك المبلغ كاملاً.</p>' + (setTimeout(fillProof, 60), "") +
