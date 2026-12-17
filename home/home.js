@@ -74,7 +74,7 @@
       get: [] }
   ];
   // أرقام البناء الحقيقية (build.py → home6) تغلب القيم المكتوبة هنا، وبطاقة القدرات العامة لا تظهر قبل إطلاقها
-  if (QH.ex) EXAMS.forEach(x => { const o = QH.ex[x.k]; if (!o) return; if (o.past) x.past = o.past; if (o.q) x.st[1][0] = o.q; if (o.lessons) x.st[0][0] = String(o.lessons); if (o.mocks) x.st[2][0] = String(o.mocks); if (o.get) x.get = o.get; });
+  if (QH.ex) EXAMS.forEach(x => { const o = QH.ex[x.k]; if (!o) return; if (o.past) x.past = o.past; if (o.q) x.st[1][0] = o.q; if (o.lessons) x.st[0][0] = String(o.lessons); if (o.mocks) x.st[2][0] = String(o.mocks); if (o.get) x.get = o.get; if (o.pastText) x.pastText = o.pastText; if (o.st) x.st = o.st; if (o.price) x.price = o.price; });   /* pastText وst من البناء: العربية رقم لكل اختبار (2026-12-17) */
   if (QH.gat === false) { const gi = EXAMS.findIndex(x => x.k === 'gat'); if (gi > -1) EXAMS.splice(gi, 1); }
   if (!QH.cog) { const ci = EXAMS.findIndex(x => x.k === 'cog'); if (ci > -1) EXAMS.splice(ci, 1); }
   if (!QH.islamic) { const ii = EXAMS.findIndex(x => x.k === 'islamic'); if (ii > -1) EXAMS.splice(ii, 1); }   /* الإسلامية: معاينة فقط */
@@ -147,7 +147,7 @@
     ['أقدر أشوف المحتوى قبل ما أدفع؟', 'نعم، فيه دروس مفتوحة، وفي كل اختبار 20 سؤالاً مجاناً مع التصحيح التفاعلي.'],
     ['كيف أدفع، ومتى يوصلني الاشتراك؟', 'تضغط «اشترك» على الخيار اللي يناسبك. في التحويل يوصلك الكود. تكتبه مرة وحدة، ويبقى محفوظاً في جهازك.'],
     ['ضاع الكود أو ما عرفت أسجّل الدخول؟', 'احنا راح نهتم فيك ونعالج المشكلة مباشرة. نرشدك خطوة بخطوة حتى نسهّل عليك، ونعطيك كوداً بديلاً إذا ضاع اللي معك.'],
-    ['كم مدة الاشتراك؟', 'تبدأ المدة من أول دخول بالكود، ويظهر لك تاريخ انتهائها قبل الدفع. التفاصيل في <a href="' + BASE + 'terms/">شروط الاستخدام</a>.'],
+    ['كم مدة الاشتراك؟', 'تبدأ المدة من أول دخول بالكود. التفاصيل في <a href="' + BASE + 'terms/">شروط الاستخدام</a>.'],
     ['لو ما ناسبني؟', 'عندك 7 أيام من الشراء ترجّع فيها المبلغ كاملاً إذا ما فعّلت الكود، وضمان 3 أيام بعد التفعيل حتى لو استخدمت المحتوى. <a href="' + BASE + 'refund/">سياسة الاسترجاع</a>'],
     ['هل الاشتراك يضمن لي النجاح؟', 'لا. يرتّب مذاكرتك ويوريك مستواك وأخطاءك، والنتيجة من مذاكرتك أنت.']] };
   // ملاحظة: جواب السؤال 3 يقول «في كل اختبار 20» والسكريبت يستثني اختباراً بلا similarFree من الجملة؛ STEP اليوم بلا similarFree، فالبناء الحقيقي يصيغها لكل اختبار برقمه.

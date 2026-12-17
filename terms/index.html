@@ -208,8 +208,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
 <li>لا يوجد ضمان لدرجة معينة أو للنجاح.</li>
 <li>روابط يوتيوب تقود لقنوات أصحابها، ومحتواها ملك لهم.</li></ul></div>
 <div class="card" id="subscribe"><h2>الاشتراك في النسخة الكاملة</h2>
-<ul><li><b>ما يفتحه:</b> كل محتوى الاختبار الذي اشتركت فيه في هذا الموقع: الدروس كاملة، وبنك الأسئلة، والاختبارات المحاكية، ومراجعة الأخطاء، وخلاصة الفخاخ. والنسخة المجانية تبقى متاحة لتجربتها قبل الدفع.</li>
-<li><b>السعر ومدة الاشتراك:</b> لكل منتج سعره في <a href="../pricing/">صفحة الأسعار والمنتجات</a>، ومدة الاشتراك <b>3 أشهر</b>، وفي التخصصي English 2 (والاثنين معاً) والتربية الإسلامية <b>6 أشهر</b>، تبدأ من أول دخول بالكود، ويظهر لك تاريخ انتهائها قبل الدفع وبعد الدخول. السعر بالريال السعودي، وهو المبلغ النهائي الذي تدفعه بلا رسوم إضافية.</li>
+<ul><li><b>ما يفتحه:</b> كل محتوى الاختبار الذي اشتركت فيه في هذا الموقع: الدروس كاملة، وبنك الأسئلة، والاختبارات المحاكية حيث تتوفر لاختبارك، ومراجعة الأخطاء، وخلاصة الفخاخ. والنسخة المجانية تبقى متاحة لتجربتها قبل الدفع.</li>
+<li><b>السعر ومدة الاشتراك:</b> لكل منتج سعره في <a href="../pricing/">صفحة الأسعار والمنتجات</a>، ومدة الاشتراك <b>4 أشهر</b> لكل المواد، تبدأ من أول دخول بالكود، ومن اشترك قبل 2026-12-17 الساعة 5:05 مساءً بتوقيت السعودية تبقى له مدته المكتوبة وقت شرائه. السعر بالريال السعودي، وهو المبلغ النهائي الذي تدفعه بلا رسوم إضافية.</li>
 <li><b>طريقة الشراء:</b> تضغط «اشترك» على المنتج فيظهر لك المبلغ وطرق الدفع:
 <ul><li><b>الدفع الإلكتروني</b> (مدى، آبل باي، فيزا وماستركارد) عبر بوابة ميسّر، متى ظهر في صفحة الدفع: يظهر الكود في نفس الصفحة فور نجاح الدفع، وتنفتح النسخة الكاملة تلقائياً.</li>
 <li><b>التحويل</b> للجوال عبر urpay أﻭ برق، أو تحويل بنكي: في بوت الاشتراك في تيليجرام (<span dir="ltr">@yousefalshamrani_qiyas_bot</span>)، ترسل صورة الإيصال أو اسم المحوِّل ويصلك الكود في نفس المحادثة بعد مراجعته.</li></ul>
@@ -265,6 +265,9 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     function bottomLimit() {   /* لا تغطي شريط التبويبات في الجوال */
       var tb = d.getElementById("tabbar"), h = 0;
       if (tb) { var r = tb.getBoundingClientRect(); if (r.height && r.top < innerHeight) h = innerHeight - r.top; }
+      /* شريط ثابت تحت يطلب ما نغطيه (data-wa-avoid، العربية 2026-12-17): الفقاعة فوقه. بلا أثر في صفحة ما فيها هالشريط */
+      var av = d.querySelectorAll("[data-wa-avoid]");
+      for (var i = 0; i < av.length; i++) { var ra = av[i].getBoundingClientRect(); if (ra.height && ra.top < innerHeight) h = Math.max(h, innerHeight - ra.top); }
       return h + 16;
     }
     function clampY(y) { return Math.max(72, Math.min(innerHeight - bottomLimit() - S, y)); }
@@ -310,7 +313,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
       return !!d.querySelector(".pw-dim.on") || d.body.classList.contains("locked");   /* النافذة مفتوحة: لا نغطي «اشترك». بلا إخفاء فوق الأزرار وقت التمرير (يوسف 2026-11-19: «تكون مستمرة لا تختفي وتعود مع الاسكرول») */
     }
     var q = 0;
-    function check() { q = 0; if (down) return; b.classList.toggle("off", solving()); }
+    var lastLim = -1;
+    function check() { q = 0; if (down) return; b.classList.toggle("off", solving()); var lim = bottomLimit(); if (lim !== lastLim) { lastLim = lim; if (!b.classList.contains("drag")) place(); } }
     function later() { if (!q) q = requestAnimationFrame(check); }
     new MutationObserver(later).observe(d.body, { attributes: true, childList: true, subtree: true });
     addEventListener("resize", function () { place(); later(); });

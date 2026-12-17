@@ -246,6 +246,9 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     function bottomLimit() {   /* لا تغطي شريط التبويبات في الجوال */
       var tb = d.getElementById("tabbar"), h = 0;
       if (tb) { var r = tb.getBoundingClientRect(); if (r.height && r.top < innerHeight) h = innerHeight - r.top; }
+      /* شريط ثابت تحت يطلب ما نغطيه (data-wa-avoid، العربية 2026-12-17): الفقاعة فوقه. بلا أثر في صفحة ما فيها هالشريط */
+      var av = d.querySelectorAll("[data-wa-avoid]");
+      for (var i = 0; i < av.length; i++) { var ra = av[i].getBoundingClientRect(); if (ra.height && ra.top < innerHeight) h = Math.max(h, innerHeight - ra.top); }
       return h + 16;
     }
     function clampY(y) { return Math.max(72, Math.min(innerHeight - bottomLimit() - S, y)); }
@@ -291,7 +294,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
       return !!d.querySelector(".pw-dim.on") || d.body.classList.contains("locked");   /* النافذة مفتوحة: لا نغطي «اشترك». بلا إخفاء فوق الأزرار وقت التمرير (يوسف 2026-11-19: «تكون مستمرة لا تختفي وتعود مع الاسكرول») */
     }
     var q = 0;
-    function check() { q = 0; if (down) return; b.classList.toggle("off", solving()); }
+    var lastLim = -1;
+    function check() { q = 0; if (down) return; b.classList.toggle("off", solving()); var lim = bottomLimit(); if (lim !== lastLim) { lastLim = lim; if (!b.classList.contains("drag")) place(); } }
     function later() { if (!q) q = requestAnimationFrame(check); }
     new MutationObserver(later).observe(d.body, { attributes: true, childList: true, subtree: true });
     addEventListener("resize", function () { place(); later(); });

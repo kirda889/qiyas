@@ -97,5 +97,7 @@
     }
   }
   var si = window.smInit;
-  window.smInit = function(){ var r = si && si.apply(this, arguments); try { after(); } catch (e) { if (window.console) console.error(e); } return r; };
+  window.smInit = function(){ var r = si && si.apply(this, arguments); try { after(); } catch (e) { if (window.console) console.error(e); }
+    /* islok: الكود جهز، فتظهر بطاقة النهاية وقسم يوتيوب (إضافة.css، أول رسم 2026-12-17) */
+    document.documentElement.classList.add("islok"); return r; };
 })();
