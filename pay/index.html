@@ -231,7 +231,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   // الكود يُحفظ بنفس مفاتيح lockloader.js، فيفتح الموقع النسخة الكاملة تلقائياً على هذا الجهاز
   // القدرات (J/K/W) والعامة (G/H/R) والمعرفية (M/N/P) أُضيفت 2026-11-30: الحرف ← الموقع كما في tools/lock.mjs (الترقية تفتح موقع الأصل)
   var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"],
-    J: ["qudurat"], K: ["qudurat"], W: ["qudurat"], G: ["gat"], H: ["gat"], R: ["gat"], M: ["cog"], N: ["cog"], P: ["cog"] };
+    J: ["qudurat"], K: ["qudurat"], W: ["qudurat"], G: ["gat"], H: ["gat"], R: ["gat"], M: ["cog"], N: ["cog"], P: ["cog"],
+    D: ["islamic"], Q: ["islamic"], V: ["islamic"], Z: ["arabic"], L: ["arabic"], O: ["arabic"] };   // الإسلامية (كانت ناقصة: الكود ينحفظ في qx.code.last فقط، ويضيع لو اشترى كوداً ثانياً بعده) والعربية 2026-12-17 (الخادم يرفض حروفها لين AR_LIVE)
   function saveCode(prod, code) {
     var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
     (SITES[prod] || []).forEach(function (s) { set("qx.code." + s, n); });
