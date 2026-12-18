@@ -208,7 +208,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
 <a class="back" href="../">‹ العودة إلى الاختبارات</a>
 <h1 id="t">الدفع</h1>
 <div id="app"><div class="card res"><div class="spin" aria-hidden="true"></div><p>جاري التحميل…</p></div></div>
-<p class="note">الدفع عبر بوابة دفع سعودية تحت إشراف البنك المركزي السعودي، وبيانات بطاقتك لا تمر على موقعنا ولا نحفظها. <a href="../pricing/">الأسعار والمنتجات</a> · <a href="../refund/">سياسة الاسترجاع</a> · <a href="../terms/">شروط الاشتراك</a> · <a href="../privacy/">الخصوصية</a> · <a href="https://t.me/yousefalshamrani_qiyas_bot" target="_blank" rel="noopener">للاستفسار</a><br>البائع: يوسف عبدالرحمن محمد الشمراني (فرد ممارس للعمل الحر) · جدة · contact@yousefalshamrani.com</p>
+<p class="note">الدفع عبر بوابة دفع سعودية تحت إشراف البنك المركزي السعودي، وبيانات بطاقتك لا تمر على موقعنا ولا نحفظها. <a href="../pricing/">الأسعار والمنتجات</a> · <a href="../refund/">سياسة الاسترجاع</a> · <a href="../terms/">شروط الاشتراك</a> · <a href="../privacy/">الخصوصية</a> · <a href="https://wa.me/966544891340" target="_blank" rel="noopener">تواصل على الواتساب</a><br>البائع: يوسف عبدالرحمن محمد الشمراني (فرد ممارس للعمل الحر) · جدة · contact@yousefalshamrani.com</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.14/dist/moyasar.umd.js" integrity="sha384-/nQqo9e5biTZ64B2iJIm8vup/sFHkAyDlcgLV1xCi+VXRDTVno6Hc5dCGjpdWE6H" crossorigin="anonymous"></script>
 <script>
@@ -217,7 +217,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   try { var th = localStorage.getItem("site.theme"); if (th === "dark" || th === "light") document.documentElement.dataset.theme = th; } catch (e) {}
   var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   var API = LOCAL ? "http://localhost:8787" : "https://api.yousefalshamrani.com";
-  var BOT = "https://t.me/yousefalshamrani_qiyas_bot";
+  var BOT = "https://wa.me/966544891340?text=" + encodeURIComponent("السلام عليكم، عندي استفسار عن الاشتراك");   // واتساب فقط (يوسف 2026-12-18)
   var app = document.getElementById("app"), title = document.getElementById("t");
   var q = new URLSearchParams(location.search);
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -241,8 +241,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
   var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 2", [["F", "كامل الأسئلة", 89], ["E", "أهم 120 سؤالاً", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 20]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
 
-  // رابط التحويل: النافذة تمرره في b= (واتساب يوسف أو البوت، بمرجع الخصم والمصدر). نقبله لهذين فقط، وإلا البوت بالمنتج
-  var bankHref = function (prod) { var b = q.get("b") || ""; return /^https:\/\/(wa\.me\/966544891340|t\.me\/yousefalshamrani_qiyas_bot)(\?|$)/.test(b) ? b : BOT + (/^[A-Z]$/.test(prod) ? "?start=" + prod : ""); };
+  // رابط التحويل: النافذة تمرره في b= (واتساب يوسف بمرجع الخصم والمصدر). نقبله فقط، وإلا واتساب يوسف
+  var bankHref = function (prod) { var b = q.get("b") || ""; return /^https:\/\/wa\.me\/966544891340(\?|$)/.test(b) ? b : BOT; };
   var OTHER = [{ name: "تحويل بنكي", href: bankHref }];   // لاحقاً: { name: "STC Pay", … } و{ name: "Samsung Pay", … }
   function card(html, cls) { app.innerHTML = '<div class="card ' + (cls || "") + '">' + html + "</div>"; }
 
@@ -283,7 +283,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         on_completed: async function (payment) { if (payment && payment.status === "paid") confirm(d.id, 0); }
       });
     }).catch(function (e) {
-      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><a class="btn q" href="' + BOT + (/^[A-Z]$/.test(prod) ? "?start=" + prod : "") + '" target="_blank" rel="noopener">اشترك من البوت</a></div>');
+      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">راسلنا على الواتساب</a></div>');
     });
   }
 
@@ -315,7 +315,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   }
   function later(d) {
     title.textContent = "وصل الدفع";
-    card('<div class="res"><div class="ic">✓</div><h2>وصل المبلغ، شكراً لك</h2><p>يوسف يرسل لك كود الدخول بنفسه خلال وقت قصير. اكتب لنا في البوت عشان يوصلك هناك.</p><a class="btn" href="' + BOT + '" target="_blank" rel="noopener">افتح البوت</a></div>');
+    card('<div class="res"><div class="ic">✓</div><h2>وصل المبلغ، شكراً لك</h2><p>يوسف يرسل لك كود الدخول بنفسه خلال وقت قصير. وإذا تأخر راسلنا على الواتساب.</p><a class="btn" href="' + BOT + '" target="_blank" rel="noopener">افتح الواتساب</a></div>');
   }
   function failed(d) {
     title.textContent = "ما تمت العملية";
