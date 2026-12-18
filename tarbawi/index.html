@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"j1jda7KNi5P50wNC","src":"full.dat?v=950d15af6570","keys":null,"plus":{"it":120000,"iv":"GuaKYXI9GyShtpAf","src":"full2.dat?v=1cc23bfd92d2","keys":null},"keysSrc":"lock-keys2.json?v=18mxlee"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"iNDik1QGOGfp2eTl","src":"full.dat?v=f436c0be628e","keys":null,"plus":{"it":120000,"iv":"qaPRBB4CDcNQhDhC","src":"full2.dat?v=88449ef9e4b7","keys":null},"keysSrc":"lock-keys2.json?v=lx65fg"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -2955,8 +2955,8 @@ let resetAsk=false;
    المؤقت يوقف والعميل برّا الصفحة، وإلا الـ24 ساعة ما لها معنى في الاختبار الموقوت (التشخيصي 40 دقيقة كان ينحذف بعد 40 دقيقة). */
 const SES_TTL=24*3600e3;
 function saveSes(){try{if(session&&!session.done&&session.ids&&session.ids.length>1)localStorage.setItem(LS_KEY+".ses",JSON.stringify({s:session,at:Date.now()}));else localStorage.removeItem(LS_KEY+".ses")}catch(e){}}
-function loadSes(){try{const x=JSON.parse(localStorage.getItem(LS_KEY+".ses")||"null"); if(!x||!x.s||x.s.done||Date.now()-x.at>SES_TTL||!x.s.ids.every(id=>QBY[id])||(x.s.kind==="bank"&&x.s.ids.length!==bankIds(x.s.dom||"all").length)){localStorage.removeItem(LS_KEY+".ses");return false}
-  session=x.s; session.confirm=false; if(session.mode==="exam")session.end=Date.now()+Math.max(0,session.end-x.at); route={name:"quiz"}; setTimeout(()=>toast("رجّعناك لمكانك: السؤال "+AR(session.i+1)+" من "+AR(session.ids.length)),600); return true}catch(e){return false}}
+function loadSes(q){try{const x=JSON.parse(localStorage.getItem(LS_KEY+".ses")||"null"); if(!x||!x.s||x.s.done||Date.now()-x.at>SES_TTL||!x.s.ids.every(id=>QBY[id])||(x.s.kind==="bank"&&x.s.ids.length!==bankIds(x.s.dom||"all").length)){localStorage.removeItem(LS_KEY+".ses");return false}
+  session=x.s; session.confirm=false; if(session.mode==="exam")session.end=Date.now()+Math.max(0,session.end-x.at); if(!q){route={name:"quiz"}; setTimeout(()=>toast("رجّعناك لمكانك: السؤال "+AR(session.i+1)+" من "+AR(session.ids.length)),600)} return true}catch(e){return false}}
 let hidAt=0;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();saveSes()}else if(hidAt){if(session&&session.mode==="exam"&&!session.done){session.end+=Date.now()-hidAt;saveSes()}hidAt=0}});
 addEventListener("pagehide",saveSes);
@@ -3093,17 +3093,17 @@ function start(data){
   if(data&&data.session){session=data.session; if(data.route) route=data.route}
   else if(data&&data.route) route=data.route;
   if(data&&data.fc) fc=data.fc;
-  const resumed=loadSes();
+  const extQ=/^#(questions|bank)$/.test(location.hash);   // يوسف 2026-12-18: الدخول من رابط خارجي (بطاقات الرئيسية) يوقف على صفحة الأسئلة، ما يفتح سؤالاً تلقائياً لا للراجع ولا للمشترك
+  const resumed=loadSes(extQ);
   render(); initRemote(); try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){} if(window.QXEV) QXEV(window.PW?"view_app":"view_app_full");
   addEventListener("qx-deep",()=>{if(route.name==="lesson")render()});
   addEventListener("qx-data",e=>{if(e.detail==="lesson"){applyLesson(); if(route.name==="lesson")render(); return} applyLazy(); if(e.detail==="quick"?route.name==="lesson":(session&&!session.done)||route.name!=="home")render()});
   if(session) needWhy();   // الشروح الموسعة تصل بعد الفتح (deep.js)
   // رابط مباشر للتشخيصي من صفحة الاختبار السريع والمنشورات: ‎…/#diag
-  if(resumed&&/^#(diag|bank|questions)$/.test(location.hash)){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}   // فتح نفس الرابط مرة ثانية ما يبدأ من الصفر
+  if(resumed&&location.hash==="#diag"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}   // فتح نفس الرابط مرة ثانية ما يبدأ من الصفر
   else if(location.hash==="#diag"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){} startTest("diag")}
   // روابط القروبات (2026-10-21): ‎#questions يفتح تبويب الأسئلة، ‎#bank يبدأ الأسئلة المشابهة مباشرة
-  else if(location.hash==="#questions"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){} go({name:"practice"})}
-  else if(location.hash==="#bank"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){} const ids=bankIds("all"); if(ids.length){QXEV("start_bank");startSession({mode:"practice",kind:"bank",title:BANK_LABEL,ids})} else go({name:"practice"})}
+  else if(extQ){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){} go({name:"practice"})}
   // رابط مباشر لدرس من الاختبار السريع وصفحات الشرح: ‎…/#lesson-L07
   else{const m=/^#lesson-(L\d+)$/.exec(location.hash); if(m&&LBY[m[1]]){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){} go({name:"lesson",id:m[1]})}}
 }
