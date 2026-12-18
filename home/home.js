@@ -62,24 +62,30 @@
       get: [['+700 سؤالاً', ' من اختبارات الأعوام الماضية (بالتصحيح)'], ['34 درساً', ' في القدرات الأربع (كاملة)'], ['170 سؤالاً', ' في اختبارات الدروس'], ['4 اختبارات محاكية', ' بتوزيع الاختبار الرسمي، في ساعتين وخمس دقائق']] },
     /* التربية الإسلامية 1 و 2 (معاينة 2026-12-05، تسليم ops/handoff/موقع-الإسلامية.md): تظهر بس لما البناء يمرر QH.islamic (QX_ISL=1). الأرقام احتياط، والبناء يكتبها من islamic_data.js */
     { k: 'islamic', href: 'islamic/', name: 'التربية الإسلامية', ic: ['التربية', 'الإسلامية'], c: '#2E6B57', tint: '#E6F1EC',
-      who: 'الاختباران 1 و 2 بكود واحد: القرآن والسنة والعقيدة والفقه وغيرها.', line: '',
-      past: '+1,700', pastText: 'سؤالاً من الاختبارات الماضية بالتصحيح', st: [['67', 'درساً'], ['80', 'سؤالاً في كل محاكٍ'], ['120', 'دقيقة للمحاكي']], btn: 'ابدأ مذاكرة التربية الإسلامية', free: 20,
+      who: 'الاختباران 1 و 2 بكود واحد: القرآن وعلومه، والسنة، والعقيدة والفرق، والفقه وأصوله، والثقافة الإسلامية، وتدريس العلوم الشرعية.', line: 'مبنية على المعايير المهنية المعلنة.',
+      past: '+1,750', st: [['72', 'درساً'], ['+2,600', 'سؤال'], ['2', 'محاكيات']], btn: 'ابدأ مذاكرة التربية الإسلامية', free: 20,
       price: [['الكامل', '89 ريال'], ['الأساسي', '59 ريال']],
       get: [['+1,700 سؤالاً', ' من الاختبارات الماضية بالتصحيح'], ['67 درساً', ' للاختبارين 1 و 2 (كاملة)'], ['1,189 سؤالاً', ' في اختبارات الأقسام'], ['محاكٍ لكل اختبار', ' بتوزيع الاختبار الرسمي، 80 سؤالاً في ساعتين']] },
     /* اللغة العربية 1 و 2 (معاينة 2026-12-09، تسليم ops/handoff/موقع-العربية.md): تظهر بس لما البناء يمرر QH.arabic (QX_AR=preview). بلا محاكٍ. الأرقام يكتبها البناء من arabic_data.js */
     { k: 'arabic', href: 'arabic/', name: 'اللغة العربية', ic: ['اللغة', 'العربية'], c: '#1F6B4C', tint: '#DDEFE5',
-      who: 'الاختباران 1 و 2 بكود واحد: النحو والصرف والبلاغة والأدب وغيرها.', line: '',
+      who: 'الاختباران 1 و 2 بكود واحد: النحو والصرف والبلاغة والأدب.', line: '',
       past: '+0', pastText: 'سؤالاً من الاختبارات الماضية بالتصحيح', st: [['0', 'درساً'], ['0', 'سؤالاً في اختبارات الأقسام'], ['2', 'اختباران بكود واحد']], btn: 'ابدأ مذاكرة اللغة العربية', free: 20,
       price: [['الكامل', '89 ريال'], ['الأساسي', '59 ريال']],
       get: [] }
   ];
   // أرقام البناء الحقيقية (build.py → home6) تغلب القيم المكتوبة هنا، وبطاقة القدرات العامة لا تظهر قبل إطلاقها
   if (QH.ex) EXAMS.forEach(x => { const o = QH.ex[x.k]; if (!o) return; if (o.past) x.past = o.past; if (o.q) x.st[1][0] = o.q; if (o.lessons) x.st[0][0] = String(o.lessons); if (o.mocks) x.st[2][0] = String(o.mocks); if (o.get) x.get = o.get; if (o.pastText) x.pastText = o.pastText; if (o.st) x.st = o.st; if (o.price) x.price = o.price; });   /* pastText وst من البناء: العربية رقم لكل اختبار (2026-12-17) */
+  /* قاعدة العدد لكلمة المحاكي (مدير قياس 2026-12-18): 1 محاكٍ · 2 محاكيان · 3–10 محاكيات · 11 وفوق محاكياً. تشتغل على خانة المحاكيات في كل البطاقات */
+  const mockWord = n => n === 1 ? 'محاكٍ' : n === 2 ? 'محاكيان' : n >= 11 ? 'محاكياً' : 'محاكيات';
+  EXAMS.forEach(x => { const m = x.st[2]; if (m && /^محاك/.test(m[1])) { const n = parseInt(String(m[0]).replace(/[^0-9]/g, ''), 10); if (n >= 0) m[1] = mockWord(n); } });
   if (QH.gat === false) { const gi = EXAMS.findIndex(x => x.k === 'gat'); if (gi > -1) EXAMS.splice(gi, 1); }
   if (!QH.cog) { const ci = EXAMS.findIndex(x => x.k === 'cog'); if (ci > -1) EXAMS.splice(ci, 1); }
   if (!QH.islamic) { const ii = EXAMS.findIndex(x => x.k === 'islamic'); if (ii > -1) EXAMS.splice(ii, 1); }   /* الإسلامية: معاينة فقط */
   if (!QH.arabic) { const ai = EXAMS.findIndex(x => x.k === 'arabic'); if (ai > -1) EXAMS.splice(ai, 1); }   /* العربية: معاينة فقط (2026-12-09) */
-  const SOON = QH.cog ? '' : 'القدرة المعرفية · قريباً';
+  /* الرئيسية للمعلمين (يوسف 2026-12-18 عبر مدير قياس): تظهر ثلاث بطاقات فقط. البقية تنخفي من الرئيسية وحدها، وكودها ومواقعها وروابطها باقية. QH.homeAll يرجّع الكل */
+  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'];
+  if (HOME_ONLY) for (let j = EXAMS.length - 1; j >= 0; j--) if (!HOME_ONLY.includes(EXAMS[j].k)) EXAMS.splice(j, 1);
+  const SOON = (QH.cog || HOME_ONLY) ? '' : 'القدرة المعرفية · قريباً';
   const EX_HEAD = { h: 'اختر اختبارك', p: 'لكل اختبار دروسه وأسئلته واختباراته المحاكية.' };
 
   // 【3】 سؤال واحد لكل اختبار: أول سؤال من العشرين المجانية في الموقع الحي (قُرئ 2026-11-19، نص البنك كما هو)
@@ -108,7 +114,7 @@
         why: [null, null, null, 'last month = وقت ماضي محدد ← الماضي البسيط: ate.'] }
     ]
   };
-  { const ord = ['gat', 'qudurat', 'tarbawi', 'english2', 'step']; QUIZ.items.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)); }
+  { const ord = ['gat', 'qudurat', 'tarbawi', 'english2', 'step']; QUIZ.items.sort((x, y) => ord.indexOf(x.k) - ord.indexOf(y.k)); QUIZ.items = QUIZ.items.filter(it => EXAMS.some(e => e.k === it.k)); }   /* تبويب اختبار مخفي من الرئيسية ينخفي معه */
   if (QH.gat === false) QUIZ.items = QUIZ.items.filter(x => x.k !== 'gat');
 
   const STEPS = { h: 'الطريقة سهلة', p: 'أربع خطوات، وكل خطوة تعطيك شيء تحتاجه يوم الاختبار', items: [
@@ -229,11 +235,11 @@
     counter: () => `<div class="q-counter"><span class="vn">24,598</span><small>${E(TRUST.counterLabel)} <i class="q-live" aria-hidden="true"></i></small></div>`,
     featured: () => `<figure class="q-feat"><blockquote>«${E(TRUST.feat.text)}»</blockquote><figcaption>${E(TRUST.feat.name)} · مشترك في ${E(TRUST.feat.exam)}</figcaption></figure>`,
     rvLine: () => `<p class="q-lead q-rvline">${E(TRUST.rvLine)}</p>`,
-    proofs: () => `<h3 class="q-proofs__h">رسائل المشتركين على الخاص</h3><p class="q-lead q-rvline">وصلتنا بعد ما طلعت نتائجهم، والرقم مخفي.</p><div class="q-proofs">${[['proof-84','رسالة مشتركة: درجاتها 84 في التربوي و87 في التخصصي'],['proof-high','رسالة مشترك: حصل على درجة عالية في التربوي']].map(([f,a])=>`<a class="q-proof" href="home/img/${f}.webp" target="_blank" rel="noopener"><img src="home/img/${f}.webp" width="720" height="1416" loading="lazy" decoding="async" alt="${a}"></a>`).join('')}</div>`,
+    proofs: () => `<h3 class="q-proofs__h">رسائل المشتركين على الخاص</h3><p class="q-lead q-rvline">وصلتنا بعد ما طلعت نتائجهم.</p><div class="q-proofs">${[['proof-84','رسالة مشتركة: درجاتها 84 في التربوي و87 في التخصصي'],['proof-high','رسالة مشترك: حصل على درجة عالية في التربوي']].map(([f,a])=>`<a class="q-proof" href="home/img/${f}.webp" target="_blank" rel="noopener"><img src="home/img/${f}.webp" width="720" height="1416" loading="lazy" decoding="async" alt="${a}"></a>`).join('')}</div>`,
     reviews: () => `<div class="q-rail" aria-roledescription="شريط تعليقات">${TRUST.list.map(([t, n, e]) => `<article class="q-rv"><p class="q-rv__stars" aria-label="5 نجوم">${STAR.repeat(5)}</p><p class="q-rv__t">${E(t)}</p><p class="q-rv__who"><span class="q-rv__av">${E(n[0])}</span><b>${E(n)}</b> · ${E(e)}</p></article>`).join('')}</div><div class="q-dots"></div>`,
     pricesHead: () => `<h2 class="q-h2">${E(PRICES.h)}</h2><p class="q-lead">${E(PRICES.p)}</p>`,
     prices: () => `<div class="q-prices">${PRICES.rows.map(([n, p, d, b]) => `<div class="q-price${b ? ' q-price--hi' : ''}">${b ? `<span class="q-price__badge">${E(b)}</span>` : ''}<p class="q-price__amt">${E(p)}</p><h3 class="q-price__name">${E(n)}</h3><p class="q-price__d">${E(d).replace('(مماثلة)', '<small>(مماثلة)</small>')}</p></div>`).join('')}</div>
-      <p class="q-price__step">${E(PRICES.step)}</p><p class="q-price__pay">${E(PRICES.pay)}</p>
+      ${EXAMS.some(e => e.k === 'step') ? `<p class="q-price__step">${E(PRICES.step)}</p>` : ''}<p class="q-price__pay">${E(PRICES.pay)}</p>
       <div class="q-guarbox"><p>${E(PRICES.guarantee)}</p><a href="${BASE}refund/">${E(PRICES.refund)}</a></div>
       <a class="q-price__more" href="${BASE}pricing/">${E(PRICES.more)}</a>`,
     faqHead: () => `<h2 class="q-h2">${E(FAQ.h)}</h2>`,
