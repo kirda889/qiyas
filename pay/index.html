@@ -52,7 +52,7 @@
 </style><style id="qx-waw">@font-face{font-family:'QX Waw';font-style:normal;font-weight:200 1000;font-display:swap;src:local("Geeza Pro"),local("GeezaPro"),local("Noto Naskh Arabic"),local("NotoNaskhArabic-Regular"),local("Noto Sans Arabic"),local("NotoSansArabic-Regular"),local("Segoe UI");unicode-range:U+FEED;size-adjust:128%}</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.14/dist/moyasar.css" integrity="sha384-9wvXpWk56NFGUDhmwy6KbXUiQ9boVo4TsGXZ39ogiSEoLiofX1JUhDHexNWLIbck" crossorigin="anonymous">
 <!-- صفحة الدفع الإلكتروني (2026-10-23): نموذج ميسّر (مدى، آبل باي، البطاقات) على نطاقنا، والكود يظهر هنا ويُحفظ في الجهاز فيفتح الموقع تلقائياً.
-     الخادم: api/src/pay.js. الروابط: ?p=<حرف المنتج> من نافذة الاشتراك، و &c=<رقم المحادثة موقّعاً> من البوت، و ?id=<رقم الدفع> عند الرجوع من البنك. -->
+     الخادم: api/src/pay.js. الروابط: ?p=<حرف المنتج> من نافذة الاشتراك، و &c=<رقم المحادثة موقّعاً> من البوت، و &u=<كود الأساسي> لزر الترقية داخل الموقع، و ?id=<رقم الدفع> عند الرجوع من البنك. -->
 <style>
 :root{--bg:#F2F5F3;--card:#FFFFFF;--ink:#172420;--muted:#44534D;--line:#D9E1DD;--accent:#1F6B4C;--soft:#E3EFE8;--good:#1B7A4A;--bad:#B42318}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1512;--card:#16201B;--ink:#E6ECE8;--muted:#B3C0BA;--line:#2A3630;--accent:#5BC093;--soft:#1C2822;--good:#5BC093;--bad:#F97066}}
@@ -93,6 +93,11 @@ a{color:var(--accent)}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 [hidden]{display:none!important}
+.ph input[type=tel]{font:inherit;font-size:1.05rem;width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left;margin:6px 0 4px}
+.ph input[type=tel]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.ph .opt{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;line-height:1.7;margin:8px 0 2px;cursor:pointer}
+.ph .opt input{width:20px;height:20px;margin:4px 0 0;flex:none;accent-color:var(--accent)}
+.ph .err{color:var(--bad);font-size:.85rem;font-weight:700;margin:2px 0 0}
 .tbar{margin:14px 0 0;padding:8px 14px;border-radius:12px;background:#FFF4D6;color:#5C4400;border:1.5px dashed #B98900;font-weight:800;font-size:.88rem;line-height:1.6}
 </style><style id="qx-forest">:root{--forest:#0F271E;--forest-2:#123327;--brass:#B48F57;--brass-2:#D7B57C;--brass-ink:#8F6B33;--brass-price:#A3803F;--ring:#B48F57;--fsh:0 1px 1px rgba(15,39,30,.04),0 3px 8px rgba(15,39,30,.05),0 24px 48px -20px rgba(15,39,30,.28);--band:300px}html{background:var(--fbg,#FBFAF8)}body{background:radial-gradient(600px 300px at 80% 0%,rgba(215,181,124,.12),transparent 70%) no-repeat,linear-gradient(180deg,#0C2119 0,#123327 calc(var(--band) - 1px),rgba(215,181,124,.45) calc(var(--band) - 1px),rgba(215,181,124,.45) var(--band),var(--fbg,#FBFAF8) var(--band)) no-repeat,var(--fbg,#FBFAF8);background-size:100% var(--band),100% 100%,auto}::selection{background:rgba(180,143,87,.28);color:inherit}:focus-visible{outline:2px solid var(--ring);outline-offset:3px}@media (prefers-reduced-motion:no-preference){:root{scroll-behavior:auto}}:root{--cta-a:#E4CEA6;--cta-b:#CDB285;--cta-ink:#1C2620;--cta-edge:rgba(150,115,60,.35)}html{-webkit-tap-highlight-color:transparent}@media (hover:none){a:active,button:active,[role="button"]:active,.opt:active,.card-main:active,summary:active,label:active{opacity:.82;transition:opacity .06s}}.sx-foot a,nav.legal a,.legal a,footer a,.qr-legal a{display:inline-flex;align-items:center;min-height:44px}:root{--bg:#FBFAF8;--card:#FFFFFF;--ink:#15201B;--muted:#656A63;--line:#E4DFD3;--accent:#1A4A37;--soft:#F5F2EA;--fbg:#FBFAF8;--band:72px}.back{background:transparent!important;color:#E9E2D2!important;border:1px solid rgba(215,181,124,.45)}.wrap>h1{margin-top:30px}.card{border:0;border-radius:18px;box-shadow:var(--fsh)}.card.paycard{box-shadow:var(--fsh)}.note{background:var(--soft)}button.send,.btn{border-radius:14px}.seller,.nav a{color:var(--muted)}@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) body{background:linear-gradient(180deg,#F7F5EF 0,#F7F5EF calc(var(--band) - 2px),#1A4A37 calc(var(--band) - 2px),#1A4A37 var(--band),var(--fbg,#FBFAF8) var(--band)) no-repeat,var(--fbg,#FBFAF8)!important;background-size:100% 100%,auto!important}:root:not([data-theme="dark"]) .back{background:#FFFFFF!important;color:#1A4A37!important;border:1px solid #E4DFD3!important}}:root[data-theme="light"] body{background:linear-gradient(180deg,#F7F5EF 0,#F7F5EF calc(var(--band) - 2px),#1A4A37 calc(var(--band) - 2px),#1A4A37 var(--band),var(--fbg,#FBFAF8) var(--band)) no-repeat,var(--fbg,#FBFAF8)!important;background-size:100% 100%,auto!important}:root[data-theme="light"] .back{background:#FFFFFF!important;color:#1A4A37!important;border:1px solid #E4DFD3!important}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fbg:#09130F;--fsh:0 0 0 1px rgba(215,181,124,.10),0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -20px rgba(0,0,0,.8);--ring:#D7B57C}:root:not([data-theme="light"]) body{background:radial-gradient(600px 300px at 80% 0%,rgba(215,181,124,.10),transparent 70%) no-repeat,linear-gradient(180deg,#050C09 0,#0B1A14 calc(var(--band) - 1px),rgba(215,181,124,.35) calc(var(--band) - 1px),rgba(215,181,124,.35) var(--band),var(--fbg) var(--band)) no-repeat,var(--fbg);background-size:100% var(--band),100% 100%,auto}:root:not([data-theme="light"]){--cta-a:#D7B57C;--cta-b:#B48F57;--cta-ink:#14231B;--cta-edge:rgba(255,255,255,.35)}:root:not([data-theme="light"]){--bg:#09130F;--card:#121F19;--ink:#EDE7D9;--muted:#9AA69E;--line:#25372E;--accent:#8FD3B1;--soft:#182920;--fbg:#09130F}:root:not([data-theme="light"]) .back{color:#E9E2D2!important}}:root[data-theme="dark"]{--fbg:#09130F;--fsh:0 0 0 1px rgba(215,181,124,.10),0 1px 0 rgba(255,255,255,.04) inset,0 24px 48px -20px rgba(0,0,0,.8);--ring:#D7B57C}:root[data-theme="dark"] body{background:radial-gradient(600px 300px at 80% 0%,rgba(215,181,124,.10),transparent 70%) no-repeat,linear-gradient(180deg,#050C09 0,#0B1A14 calc(var(--band) - 1px),rgba(215,181,124,.35) calc(var(--band) - 1px),rgba(215,181,124,.35) var(--band),var(--fbg) var(--band)) no-repeat,var(--fbg);background-size:100% var(--band),100% 100%,auto}:root[data-theme="dark"]{--cta-a:#D7B57C;--cta-b:#B48F57;--cta-ink:#14231B;--cta-edge:rgba(255,255,255,.35)}:root[data-theme="dark"]{--bg:#09130F;--card:#121F19;--ink:#EDE7D9;--muted:#9AA69E;--line:#25372E;--accent:#8FD3B1;--soft:#182920;--fbg:#09130F}:root[data-theme="dark"] .back{color:#E9E2D2!important}</style><style id="qx-pw2">
 @media (max-width:520px) and (min-height:600px){
@@ -254,8 +259,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
 
   // 2) نموذج الدفع
   function form(prod) {
-    post("/v1/pay/start", { product: prod, c: q.get("c") || "", src: get("qx.src") || "", stu: q.get("stu") === "1" ? 1 : 0, t: q.get("t") || "" }).then(function (d) {   /* t: رمز الوضع التجريبي على الحي (pay.js)، والناس بدونه يشوفون «غير مفعّل» */
-      set("qx.pay", JSON.stringify({ id: d.id, at: Date.now(), c: q.get("c") || "" }));
+    post("/v1/pay/start", { product: prod, c: q.get("c") || "", u: q.get("u") || "", src: get("qx.src") || "", stu: q.get("stu") === "1" ? 1 : 0, t: q.get("t") || "" }).then(function (d) {   /* t: رمز الوضع التجريبي على الحي (pay.js)، والناس بدونه يشوفون «غير مفعّل» */
+      set("qx.pay", JSON.stringify({ id: d.id, at: Date.now(), c: q.get("c") || "", u: q.get("u") || "" }));   // u: كود الأساسي للترقية من الموقع (2026-12-20)
       title.textContent = "ادفع واستلم كودك فوراً"; testBar(d);
       // سياسة الاسترجاع قبل الدفع (المادة 5/6 من عقد ميسّر): ملخّص «باختصار» من صفحة /refund/ حرفياً (legal.py)، والسعر نفسه بأي طريقة دفع (المادة 5/5)
       app.innerHTML = '<div class="card"><p class="k">اشتراكك</p><div class="sum"><span class="nm">' + esc(d.name) + (d.stu ? '<span class="tag">خصم الطالب</span>' : "") + "</span><b><bdi>" + d.price + "</bdi><small>ريال</small>" + (d.full && d.full !== d.price ? "<s><bdi>" + d.full + "</bdi></s>" : "") + "</b></div>" +
@@ -312,6 +317,37 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
       '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط «افتح كامل أسئلة الخمس سنوات الماضية»</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>اضغط «افتح النسخة الكاملة» ثم «عندك كود؟»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>" +
       '<p class="note">' + (d.chat ? "وصلك الكود أيضاً في محادثة البوت. " : "احفظ الكود عندك (صورة شاشة تكفي). ") + "الكود خاص بك وحدك، ولا يُشارك مع غيرك.</p></div>");
     document.getElementById("cp").onclick = function () { var b = this, ok = function () { b.textContent = "تم النسخ ✓"; }; if (navigator.clipboard) navigator.clipboard.writeText(d.code).then(ok, ok); else ok(); };
+    if (PHONE_ON && !d.test) phoneCard(d);
+  }
+  // رقم الجوال بعد الدفع (يوسف 2026-12-20، بدل الإيميل): ميسّر وآبل باي ما يعطوننا الرقم، فنطلبه هنا اختيارياً بغرض معلن.
+  // التسويق موافقة منفصلة، غير مؤشّرة افتراضياً (نظام حماية البيانات الشخصية م25). مطفأ لين يعتمد المدير الشكل والخادم.
+  var PHONE_ON = false;
+  function normPhone(v) {
+    var n = String(v || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x6F0; });
+    var plus = /^\s*(\+|00)/.test(n); n = n.replace(/\D/g, "").replace(/^00/, "");
+    if (/^05\d{8}$/.test(n)) return "966" + n.slice(1);
+    if (/^5\d{8}$/.test(n)) return "966" + n;
+    if (/^9665\d{8}$/.test(n)) return n;
+    return plus && /^[1-9]\d{7,14}$/.test(n) ? n : null;
+  }
+  function phoneCard(d) {
+    var el = document.createElement("div"); el.className = "card ph"; el.id = "ph";
+    el.innerHTML = '<p class="k">رقم جوالك</p><p style="margin:0;font-size:.92rem;line-height:1.8">عشان نرسل لك تحديثات المادة ونرجّع لك الكود لو ضاع.</p>' +
+      '<label for="phn" hidden>رقم الجوال</label><input id="phn" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" maxlength="20">' +
+      '<p class="err" id="pherr" hidden>اكتب رقم جوال صحيح، مثل 0512345678</p>' +
+      '<label class="opt"><input type="checkbox" id="phm"><span>أبي يوصلني جديد الدورات والعروض</span></label>' +
+      '<button class="btn wide" id="phs">احفظ الرقم</button>' +
+      '<p class="note">الرقم اختياري، وما نشاركه مع أحد. وتقدر توقف الرسائل متى ما تبي بكلمة «إيقاف». التفاصيل في <a href="../privacy/">سياسة الخصوصية</a>.</p>';
+    app.appendChild(el);
+    var inp = el.querySelector("#phn"), err = el.querySelector("#pherr"), btn = el.querySelector("#phs");
+    btn.onclick = function () {
+      var ph = normPhone(inp.value); err.hidden = !!ph; if (!ph) { inp.focus(); return; }
+      btn.disabled = true; btn.textContent = "جاري الحفظ…";
+      post("/v1/pay/phone", { id: d.id, phone: ph, mkt: el.querySelector("#phm").checked ? 1 : 0 }).then(function (r) {
+        if (r && r.ok) { el.innerHTML = '<p class="ok" style="margin:0">تم حفظ رقمك ✓</p>' + (r.mkt ? '<p class="note">ويوصلك جديد الدورات والعروض، وتقدر توقفه بكلمة «إيقاف».</p>' : ""); ev("pay_phone" + (r.mkt ? "_mkt" : "")); }
+        else { btn.disabled = false; btn.textContent = "احفظ الرقم"; err.textContent = (r && r.error) || "ما قدرنا نحفظ الرقم، جرّب مرة ثانية"; err.hidden = false; }
+      }).catch(function () { btn.disabled = false; btn.textContent = "احفظ الرقم"; err.textContent = "ما قدرنا نحفظ الرقم، جرّب مرة ثانية"; err.hidden = false; });
+    };
   }
   function later(d) {
     title.textContent = "وصل الدفع";
@@ -322,7 +358,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     // رابط البوت الموقّع (c) لا يرجع مع البنك، فنأخذه من آخر دفع محفوظ حتى تبقى المحاولة الثانية مربوطة بمحادثته
     var last = {}; try { last = JSON.parse(get("qx.pay") || "{}") || {}; } catch (e) {}
     var c = q.get("c") || (last.id === d.id ? last.c : "");
-    var again = "?p=" + encodeURIComponent(d.product) + (c ? "&c=" + encodeURIComponent(c) : "");
+    var u = q.get("u") || (last.id === d.id ? last.u : "");
+    var again = "?p=" + encodeURIComponent(d.product) + (c ? "&c=" + encodeURIComponent(c) : "") + (u ? "&u=" + encodeURIComponent(u) : "");
     card('<div class="res bad"><div class="ic">✕</div><h2>ما اكتمل الدفع</h2><p>رفض البنك العملية أو أُلغيت، وما خُصم منك شيء.</p>' + (d.message ? '<p class="note">رد البنك: ' + esc(d.message) + "</p>" : "") + '<div class="row"><a class="btn" href="' + again + '">حاول مرة ثانية</a><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">ادفع بالتحويل</a></div></div>');
   }
 
@@ -340,5 +377,5 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   }
 })();
 </script>
-<script>(function(){try{var k="qx.gads";if(/[?&](gclid|gbraid|wbraid)=|[?&]src=gads\b/.test(location.search))localStorage.setItem(k,"1");if(localStorage.getItem(k)!=="1")return}catch(e){return}var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id=AW-341680170";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","AW-341680170");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="wa.me/"],a[href*="t.me/yousefalshamrani_qiyas_bot"]');if(a)gtag("event","conversion",{send_to:"AW-341680170/0X63CMTU860dEKrA9qIB"})},true)})();</script>
+<script>(function(){try{var k="qx.gads";if(/[?&](gclid|gbraid|wbraid)=|[?&]src=gads\b/.test(location.search))localStorage.setItem(k,"1");if(localStorage.getItem(k)!=="1")return}catch(e){return}var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id=AW-341680170";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","AW-341680170");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(a)gtag("event","conversion",{send_to:"AW-341680170/0X63CMTU860dEKrA9qIB"})},true)})();</script>
 </body></html>
