@@ -321,7 +321,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   }
   // رقم الجوال بعد الدفع (يوسف 2026-12-20، بدل الإيميل): ميسّر وآبل باي ما يعطوننا الرقم، فنطلبه هنا اختيارياً بغرض معلن.
   // التسويق موافقة منفصلة، غير مؤشّرة افتراضياً (نظام حماية البيانات الشخصية م25). مطفأ لين يعتمد المدير الشكل والخادم.
-  var PHONE_ON = false;
+  var PHONE_ON = true;
   function normPhone(v) {
     var n = String(v || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x6F0; });
     var plus = /^\s*(\+|00)/.test(n); n = n.replace(/\D/g, "").replace(/^00/, "");
