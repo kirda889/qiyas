@@ -1041,8 +1041,23 @@ function fixMath(sc){
   });
   /* 2) bdi ltr القديمة من ltrx: نفس المعاملة */
   [].slice.call(sc.querySelectorAll('bdi[dir="ltr"]')).forEach(function(b){
-    var s = b.textContent, isEq = /=/.test(s), sp = document.createElement("span");
-    sp.className = isEq ? "eqb" : "mi"; sp.dir = "rtl"; sp.innerHTML = mathHTML(s); b.replaceWith(sp);
+    /* 2026-12-23 (القدرات العامة، موافقة مدير قياس): المعادلة المقطوعة («٤س − [٧ = ٢١]») تبقى داخل السطر بلا مربع، والأس يبقى أساً (كان «3⁹» يظهر «٣٩») */
+    var s = b.textContent, c = b.cloneNode(true), sp = document.createElement("span"),
+        k = b.closest("p,td,th,li,h2,h3,figcaption,.opt>span:last-child,div") || b.parentNode, r = document.createRange(), pre, post, cut, isEq;
+    r.setStart(k, 0); r.setEndBefore(b); pre = r.toString();
+    r.selectNodeContents(k); r.setStartAfter(b); post = r.toString();
+    cut = /[-−+×÷*\/√∛^(<>≤≥|]\s*$/.test(pre) || /^\s*[-−+×÷=*\/√^)<>≤≥|]/.test(post) || /^[πسصعن](?![ء-ي])/.test(post) ||
+          /[-−+×÷=(]\s*$/.test(s) || /^\s*[×÷=)]/.test(s) || s.split("(").length !== s.split(")").length;
+    isEq = /=/.test(s) && !cut;
+    if (/=/.test(s) && cut){
+      sp.style.display = "inline-block";
+      /* بجوار π أو حرف لاتيني: علامة اتجاه حتى ما ينقلب ترتيب المعادلة */
+      if (/[πA-Za-z]\s*[-−+×÷=]?\s*$/.test(pre) || /^\s*[-−+×÷=]?\s*[πA-Za-z]/.test(post)){ b.before("\u200f"); b.after("\u200f"); }
+    }
+    [].slice.call(c.querySelectorAll("sup")).forEach(function(u){ u.replaceWith("\u0001" + u.textContent + "\u0002"); });
+    sp.className = isEq ? "eqb" : "mi"; sp.dir = "rtl";
+    sp.innerHTML = mathHTML(c.textContent).replace(/\u0001([^\u0002]*)\u0002/g, '<sup class="ex" style="unicode-bidi:isolate">$1</sup>');
+    b.replaceWith(sp);
   });
   /* 2ب) رياضيات الخرائط (art.js): .a-ltr ونصوص svg باتجاه ltr تصير من اليمين، والخريطة نفسها ما تتغير */
   [].slice.call(sc.querySelectorAll(".a-ltr")).forEach(function(el){
