@@ -74,7 +74,7 @@
       get: [] }
   ];
   // أرقام البناء الحقيقية (build.py → home6) تغلب القيم المكتوبة هنا، وبطاقة القدرات العامة لا تظهر قبل إطلاقها
-  if (QH.ex) EXAMS.forEach(x => { const o = QH.ex[x.k]; if (!o) return; if (o.past) x.past = o.past; if (o.q) x.st[1][0] = o.q; if (o.lessons) x.st[0][0] = String(o.lessons); if (o.mocks) x.st[2][0] = String(o.mocks); if (o.get) x.get = o.get; if (o.pastText) x.pastText = o.pastText; if (o.st) x.st = o.st; if (o.price) x.price = o.price; });   /* pastText وst من البناء: العربية رقم لكل اختبار (2026-12-17) */
+  if (QH.ex) EXAMS.forEach(x => { const o = QH.ex[x.k]; if (!o) return; if (o.past) x.past = o.past; if (o.q) x.st[1][0] = o.q; if (o.lessons) x.st[0][0] = String(o.lessons); if (o.mocks) x.st[2][0] = String(o.mocks); if (o.get) x.get = o.get; if (o.pastText) x.pastText = o.pastText; if (o.st) x.st = o.st; if (o.price) x.price = o.price; if (o.line != null) x.line = o.line; if (o.pastTextOff) delete x.pastText; });   /* pastText وst من البناء: العربية رقم لكل اختبار (2026-12-17) */
   /* قاعدة العدد لكلمة المحاكي (مدير قياس 2026-12-18): 1 محاكٍ · 2 محاكيان · 3–10 محاكيات · 11 وفوق محاكياً. تشتغل على خانة المحاكيات في كل البطاقات */
   const mockWord = n => n === 1 ? 'محاكٍ' : n === 2 ? 'محاكيان' : n >= 11 ? 'محاكياً' : 'محاكيات';
   EXAMS.forEach(x => { const m = x.st[2]; if (m && /^محاك/.test(m[1])) { const n = parseInt(String(m[0]).replace(/[^0-9]/g, ''), 10); if (n >= 0) m[1] = mockWord(n); } });
@@ -83,10 +83,12 @@
   if (!QH.islamic) { const ii = EXAMS.findIndex(x => x.k === 'islamic'); if (ii > -1) EXAMS.splice(ii, 1); }   /* الإسلامية: معاينة فقط */
   if (!QH.arabic) { const ai = EXAMS.findIndex(x => x.k === 'arabic'); if (ai > -1) EXAMS.splice(ai, 1); }   /* العربية: معاينة فقط (2026-12-09) */
   /* الرئيسية للمعلمين (يوسف 2026-12-18 عبر مدير قياس): تظهر ثلاث بطاقات فقط. البقية تنخفي من الرئيسية وحدها، وكودها ومواقعها وروابطها باقية. QH.homeAll يرجّع الكل */
-  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'];
+  /* مفتاح إطلاق العربية (قسم الموقع 2026-12-22، مراجعة المعاينة): QH.arabicLaunch من build.py (AR_LAUNCH=1) يضيف بطاقتها للرئيسية، ويوحّد البطاقة مع البقية، ويشيل «المحاكية» من عنوان القسم */
+  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'].concat(QH.arabicLaunch ? ['arabic'] : []);
   if (HOME_ONLY) for (let j = EXAMS.length - 1; j >= 0; j--) if (!HOME_ONLY.includes(EXAMS[j].k)) EXAMS.splice(j, 1);
   const SOON = (QH.cog || HOME_ONLY) ? '' : 'القدرة المعرفية · قريباً';
-  const EX_HEAD = { h: 'اختر اختبارك', p: 'لكل اختبار دروسه وأسئلته واختباراته المحاكية.' };
+  const EX_HEAD = { h: 'اختر اختبارك', p: QH.arabicLaunch ? 'لكل اختبار دروسه وأسئلته.' : 'لكل اختبار دروسه وأسئلته واختباراته المحاكية.' };
+  if (QH.arabicC) { const ac = EXAMS.find(x => x.k === 'arabic'); if (ac) { ac.c = QH.arabicC[0]; ac.tint = QH.arabicC[1]; } }   /* لون بديل لبطاقة العربية للمقارنة (AR_CARD_C)، لا يُفعّل إلا بقرار */
 
   // 【3】 سؤال واحد لكل اختبار: أول سؤال من العشرين المجانية في الموقع الحي (قُرئ 2026-11-19، نص البنك كما هو)
   const QUIZ = {
