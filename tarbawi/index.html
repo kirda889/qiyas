@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"f85KOV39rwE7PoEn","src":"full.dat?v=ba514638e932","keys":null,"plus":{"it":120000,"iv":"uhrp5Eo0DzJezPwO","src":"full2.dat?v=b2654c19589a","keys":null},"keysSrc":"lock-keys2.json?v=1s5pmda"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"1k3pqlrgdAVsY36q","src":"full.dat?v=fa048faeedac","keys":null,"plus":{"it":120000,"iv":"cndEd0ZZF6Bn1pS8","src":"full2.dat?v=191c68b19c6d","keys":null},"keysSrc":"lock-keys2.json?v=1awqjcj"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -62,9 +62,9 @@
     //   غير ذلك (جهاز جديد بلا تاريخ، أو قريب الانتهاء، أو منتهٍ) ننتظر الخادم كالسابق. وإن ردّ الخادم بعدها «منتهٍ/موقوف» = نفس معالجة اليوم.
     //   الفحص الخلفي يبدأ بعد كتابة الصفحة الكاملة (bg) لا قبلها: document.open يلغي في ويب كت أي طلب معلّق من الصفحة السابقة (اختبار 2026-11-10)
     var done = async function (html) {
-      if (early) return { html: html, exp: sv, bg: n };
+      if (early) return { html: html, exp: sv, bg: n, plus: T !== L };
       var o = await chk, ex = o ? o.e : null, g = !!(o && o.g); mark(o);
-      return o && (o.x ? Date.now() > o.x : today > ex) ? { err: "expired", exp: ex, gift: g } : { html: html, exp: ex || "", gift: g }; };
+      return o && (o.x ? Date.now() > o.x : today > ex) ? { err: "expired", exp: ex, gift: g } : { html: html, exp: ex || "", gift: g, plus: T !== L }; };
     try { return await done(await decrypt(S, te, T, k, n, base, kek2)); } catch (e) {
       if (T.ct) return { err: "stale" };
       PRE[T.src] = load(T.src, true);
@@ -112,16 +112,28 @@
     if (r.html) { r.saved = norm(stored()) === norm(c); if (!r.saved && !/window\.QDK\s*=/.test(r.html)) r.tmp = function () { return tmpSet(norm(c)); }; }
     return r;
   };
+  // خانة الترقية داخل نسخة الأساسي (2026-12-23): نفحص الكود كامل (مفتاحه وملفه وصلاحيته) قبل ما نكتب أي شي، فكود الأساسي ما ينمسح إلا بكامل نجح.
+  //   تحديث الصفحة أو انقطاع النت وسط الفحص ما يغيّر المحفوظ. وكود أساسي (لو صحيح) ما هو ترقية. وفحص الخادم يكتب giftx، فنرجّعها لو ما نجح
+  window.__QXUP = async function (code) {
+    var gk = "qx.giftx." + L.site, g0 = get(gk), c = code, r, x = pick(code), old = get(KEY);
+    try { r = await open(c); if (r.err === "wrong" && x && norm(x) !== norm(c)) r = await open(c = x); } catch (e) { r = { err: "stale" }; }
+    if (r.html && !r.plus) r = { err: "wrong" };
+    if (!r.html) { set(gk, g0); return { err: r.err }; }
+    set(KEY, norm(c)); if (get(KEY) !== norm(c)) { set(gk, g0); if (old && get(KEY) !== old) set(KEY, old); return { err: "nosave" }; }
+    set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set(gk, null); set("qx.expired." + L.site, null); return { ok: 1 };
+  };
+  // نمسح الكود اللي جرّبناه بس: لو تبويب ثاني رقّى وإحنا نفحص، كوده الجديد يبقى
+  function drop(c) { if (norm(get(KEY)) === norm(c)) set(KEY, null); }
   var c = stored(), tmp = c ? null : tmpGet(); c = c || tmp; if (!c) return;
   try { var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = "https://api.yousefalshamrani.com"; pc.crossOrigin = "anonymous"; (document.head || document.documentElement).appendChild(pc); } catch (e) {}   // (ب2) اتصال مبكر بالخادم لمن معه كود
   // أوقف تحليل بقية النسخة المجانية حتى لا تعمل سكربتاتها، وأظهر شاشة تحميل هادئة
   document.write('<style>html,body{background:#0f1f17}</style><div style="position:fixed;inset:0;display:grid;place-items:center;font:600 15px/1.6 system-ui,sans-serif;color:#cfe3d8">جاري فتح نسختك الكاملة…</div><plaintext style="display:none">');
   open(c, true).then(function (r) {
     if (r.html) { var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) || r.gift ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
-      if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { set(KEY, null); if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, o.g ? "gift" : o.e); location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
+      if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { if (!tmp && norm(stored()) !== norm(c)) return location.reload(); drop(c); if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, o.g ? "gift" : o.e); location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
       return; }
     if (r.err === "stale") return failed();
-    if (tmp) { if (!tmpSet(null)) return failed(); } else if (get(KEY)) set(KEY, null); else set("qx.code.last", null);
+    if (tmp) { if (!tmpSet(null)) return failed(); } else if (norm(stored()) !== norm(c)) return location.reload(); else if (get(KEY)) drop(c); else set("qx.code.last", null);
     if (r.err === "expired") { set("qx.expired." + L.site, r.gift ? "gift" : r.exp); set("qx.giftx." + L.site, null); if (r.gift) forget(c); }
     location.reload();
   }).catch(failed);
@@ -2385,6 +2397,8 @@ const needWhy=()=>{if(window.__need)window.__need("why")};
 /* مستويات الاشتراك (2026-10-22): النسخة الكاملة بمستوى 120 فيها window.TIER.ids = أهم 120 سؤالاً مشابهاً؛ بقية المشابهة تبقى في البيانات
    (حتى تبقى المحاكيات والتشخيصي كما هي) لكنها لا تظهر في البنك ولا التدريب. المستوى الكامل (100) بلا TIER. */
 const TIER_C = window.TIER||null, H_ALLOW = TIER_C ? new Set(TIER_C.ids) : null;
+/* الترقية تنعرض بس إذا لها سعر رقمي (مدير قياس 2026-12-23): القدرات العامة صارت باقة وحدة، ومشترك الأساسي القديم كان يشوف «NaN ريال» */
+const UP_OK=!!TIER_C&&(()=>{let p=null; try{p=TIER_C.promo&&localStorage.getItem("qx.promo."+TIER_C.site)?TIER_C.promo:null}catch(e){} const [a,z]=p?[p.plus,p.plan]:[TIER_C.plus,TIER_C.price]; return Number.isFinite(a)&&Number.isFinite(z)&&a>z})();
 const hOK = q=>!H_ALLOW||!q.h||q.of||H_ALLOW.has(q.id);
 const TERMS = [];
 LESSONS.forEach(l=>l.sec.forEach(s=>(s.t||[]).forEach(t=>TERMS.push({id:l.id+":"+t[0],l:l.id,t:t[0],def:t[1]||""}))));
@@ -2563,7 +2577,7 @@ function go(r){
   if(window.PW&&r.name==="sheet"&&PW.gate("sheet")) return;
   if(session && session.mode==="exam" && !session.done && r.name!=="quiz"){ stopTimer(); }
   if(r.name!=="lesson") backQ=null;
-  route=r; try{localStorage.setItem(LS_KEY+".route",JSON.stringify(r.name==="quiz"?{name:"practice"}:r))}catch(e){}
+  finDrop(); finOff=false; route=r; try{localStorage.setItem(LS_KEY+".route",JSON.stringify(r.name==="quiz"?{name:"practice"}:r))}catch(e){}
   if(window.QXNAV)QXNAV.go(r);   /* سجل المتصفح داخل الاختبار: الخلف يرجع خطوة هنا (static/qx_nav.js، يوسف 2026-11-20) */
   render(); window.scrollTo({top:0,behavior:"instant"in window?"instant":"auto"});
 }
@@ -2740,8 +2754,8 @@ function viewPractice(){
     ${free?`<button class="rowi" data-act="plusLock"><span class="t"><b><bdi dir="rtl">+${AR(Math.floor(allN/100)*100)}</bdi> سؤال للخمس&nbsp;سنوات الماضية</b><span>بتصحيح تفاعلي</span><span class="qx-mz">+ ملزمتا الشرح المفصّلة والمختصرة</span></span><span class="chip">${AR(plusPrice)} ريال</span>${PW.lockIcon}</button><button class="rowi" data-act="bankLock"><span class="t"><b>أهم ${AR(tierN)} سؤالاً بتصحيح تفاعلي</b><span>شامل المعايير كاملة</span><span class="qx-mz">+ ملزمة الشرح المختصرة</span></span><span class="chip">${AR(price)} ريال</span>${PW.lockIcon}</button>`:""}
     <button class="rowi" data-act="${free?"mzLock":"mzGet"}"><span class="t"><b>ملزمة أهم ${AR(tierN||120)} سؤالاً (PDF)</b><span>الأسئلة بإجاباتها مرتبة على المعايير</span></span><span class="chip">${free?"PDF":"حمّل"}</span>${free?PW.lockIcon:""}</button>
     <button class="rowi" data-go="sheet"><span class="t"><b>خلاصة الفخاخ</b><span>أهم ${AR(SHEET_N)} فخاً في صفحة واحدة</span></span><span class="chip">${AR(SHEET_N)} فخاً</span>${free?PW.lockIcon:""}</button>
-    ${TIER_C?`<button class="rowi" data-act="plusUp"><span class="t"><b>افتح كامل أسئلة الخمس سنوات الماضية</b><span>${AR(QS.filter(q=>q.h&&!q.of).length)} سؤالاً · ترقّى بفرق ${AR(plusPrice-price)} ريال</span></span><span class="chip">${AR(plusPrice-price)} ريال</span></button>`:""}
-    ${TIER_C&&plusBox?`<div class="tile"><h2>الترقية إلى كامل الأسئلة</h2><p>ادفع الفرق ${AR(plusPrice-price)} ريال بمدى أو آبل باي، ويظهر لك كود الترقية فوراً ويفتح الموقع كاملاً على هذا الجهاز. وإذا عندك كود ترقية، اكتبه هنا.</p><a class="btn wide" style="text-decoration:none" href="/qiyas/pay/?p=${encodeURIComponent(TIER_C.up||"")}&u=${encodeURIComponent((()=>{try{return localStorage.getItem("qx.code."+TIER_C.site)||localStorage.getItem("qx.code.last")||""}catch(e){return ""}})())}">ادفع الفرق بمدى أو آبل باي</a><div class="row"><input id="upc" dir="ltr" placeholder="X-XXXXX-XXXXX" autocomplete="one-time-code" style="flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:inherit"><button class="btn" data-act="plusCode">فعّل</button></div></div>`:""}
+    ${UP_OK?`<button class="rowi" data-act="plusUp"><span class="t"><b>افتح كامل أسئلة الخمس سنوات الماضية</b><span>${AR(QS.filter(q=>q.h&&!q.of).length)} سؤالاً · ترقّى بفرق ${AR(plusPrice-price)} ريال</span></span><span class="chip">${AR(plusPrice-price)} ريال</span></button>`:""}
+    ${UP_OK&&plusBox?`<div class="tile"><h2>الترقية إلى كامل الأسئلة</h2><p>ادفع الفرق ${AR(plusPrice-price)} ريال بمدى أو آبل باي، ويظهر لك كود الترقية فوراً ويفتح الموقع كاملاً على هذا الجهاز. وإذا عندك كود ترقية، اكتبه هنا.</p><a class="btn wide" style="text-decoration:none" href="/qiyas/pay/?p=${encodeURIComponent(TIER_C.up||"")}&u=${encodeURIComponent((()=>{try{return localStorage.getItem("qx.code."+TIER_C.site)||localStorage.getItem("qx.code.last")||""}catch(e){return ""}})())}">ادفع الفرق بمدى أو آبل باي</a><div class="row"><input id="upc" dir="ltr" placeholder="X-XXXXX-XXXXX" autocomplete="one-time-code" style="flex:1;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet);color:inherit"><button class="btn" data-act="plusCode">فعّل</button></div></div>`:""}
     <button class="rowi" data-act="review" ${due?"":"disabled"}><span class="t"><b>أخطائي</b><span>ما أخطأت فيه يرجع لك على فترات حتى تتقنه</span></span><span class="chip ${due?"hot":""}">${AR(due)} مستحق · ${AR(all)} في الدورة</span></button>
     <button class="rowi" data-act="test" data-id="official"><span class="t"><b>أسئلة الدليلين الرسميين</b><span>${AR(TESTS.official.ids.length)} سؤالاً من أدلة الهيئة بتبريرها</span></span><span class="chip">${S.tests.official?AR(S.tests.official.score)+"%":"مجاني"}</span></button>
     <div class="tile">${free?`<span class="tag">مجاني</span>`:""}
@@ -2785,6 +2799,14 @@ async function mzGet(btn,M0,ev){const M=M0||window.MZ; if(!M){toast("الملف 
     const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(M.iv)},key,ct); const u=URL.createObjectURL(new Blob([pt],{type:"application/pdf"}));
     const a=document.createElement("a"); a.href=u; a.download=M.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); try{sessionStorage.removeItem("qx.pdfreload")}catch(_){} if(window.QXEV)QXEV(ev||"mulzama")}
   catch(e){qxPdfFail("تعذّر التحميل. تأكد من النت، وإذا استمرت المشكلة راسلنا على واتساب")} finally{if(btn)btn.disabled=false}}
+/* خانة الترقية (مدير قياس 2026-12-23): الكود ينفحص كامل قبل ما ينكتب (__QXUP في lockloader.js)، فكود الأساسي ما ينمسح إلا إذا نجح كود الكامل.
+   كانت تكتب فوقه ثم تعيد التحميل، فالكود الغلط يرجّعه للمجانية بلا اشتراك. بلا __QXUP (رجعنا lockloader لحاله): الطريقة القديمة */
+function upSay(t){const i=document.getElementById("upc"); if(!i){if(t)toast(t); return} let m=document.getElementById("upm"); if(!m){m=document.createElement("p"); m.id="upm"; m.setAttribute("role","status"); i.parentNode.after(m)} m.textContent=t}
+async function upTry(b){const v=(document.getElementById("upc")||{}).value||"", c=v.toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.length<8){toast("اكتب الكود كاملاً");return}
+  if(!window.__QXUP){try{localStorage.setItem("qx.code."+TIER_C.site,c);localStorage.setItem("qx.code.last",c)}catch(e){} location.reload(); return}
+  if(b.disabled) return; b.disabled=true; upSay("جاري التحقق…"); let r; try{r=await window.__QXUP(v)}catch(e){r={err:"stale"}} b.disabled=false;
+  if(r.ok){upSay("تم. تنفتح نسختك الكاملة الآن…"); setTimeout(()=>location.reload(),600); return}
+  upSay(r.err==="nosave"?"كودك صحيح، بس متصفحك هذا ما يحفظه. افتح الموقع من متصفح ثاني (سفاري أو كروم العادي، مو التصفح الخفي) وأدخل الكود هناك.":r.err==="expired"?"كود الترقية انتهت صلاحيته. اشتراكك الأساسي باقي.":r.err==="wrong"?"كود الترقية غلط. اشتراكك الأساسي باقي، فتأكد من الكود وجرّب مرة ثانية.":"ما قدرنا نتحقق من الكود. اشتراكك الأساسي باقي، فتأكد من النت، وحدّث الصفحة وجرّب مرة ثانية.")}
 let plusBox=false;
 let bankDom="all";
 function bankIds(dom){const ids=window.PW?(PW.similar||[]).filter(id=>QBY[id]):QS.filter(q=>q.h&&!q.of&&!q.m&&hOK(q)).map(q=>q.id); return dom==="all"?ids:ids.filter(id=>QBY[id].d===dom)}
@@ -2971,12 +2993,25 @@ let resetAsk=false;
    يطلع العميل لتطبيق ثاني، أو المتصفح الداخلي) يرجع للرئيسية ويضيع الحل. الحين يرجع لنفس السؤال بنفس الإجابات خلال 24 ساعة من آخر نشاط.
    المؤقت يوقف والعميل برّا الصفحة، وإلا الـ24 ساعة ما لها معنى في الاختبار الموقوت (التشخيصي 40 دقيقة كان ينحذف بعد 40 دقيقة). */
 const SES_TTL=24*3600e3;
-function saveSes(){try{if(session&&!session.done&&session.ids&&session.ids.length>1)localStorage.setItem(LS_KEY+".ses",JSON.stringify({s:session,at:Date.now()}));else localStorage.removeItem(LS_KEY+".ses")}catch(e){}}
+function saveSes(){try{if(session&&!session.done&&session.ids&&session.ids.length>1)localStorage.setItem(LS_KEY+".ses",JSON.stringify({s:session,at:Date.now()}));else localStorage.removeItem(LS_KEY+".ses")}catch(e){} saveFin()}
 function loadSes(q){try{const x=JSON.parse(localStorage.getItem(LS_KEY+".ses")||"null"); if(!x||!x.s||x.s.done||Date.now()-x.at>SES_TTL||!x.s.ids.every(id=>QBY[id])||(x.s.kind==="bank"&&x.s.ids.length!==bankIds(x.s.dom||"all").length)){localStorage.removeItem(LS_KEY+".ses");return false}
   session=x.s; session.confirm=false; if(session.mode==="exam")session.end=Date.now()+Math.max(0,session.end-x.at); if(!q){route={name:"quiz"}; setTimeout(()=>toast("رجّعناك لمكانك: السؤال "+AR(session.i+1)+" من "+AR(session.ids.length)),600)} return true}catch(e){return false}}
+/* النتيجة المفتوحة قدام الطالب تنحفظ (مدير قياس 2026-12-23، نفس العربية): الفتح بالكود أو الدفع يعيد تحميل الصفحة، والجلسة المنتهية ما تنحفظ في .ses، فكانت قائمة أخطائه بإجاباته تضيع.
+   ترجع مرة وحدة، وبس لما تنفتح نسخة أعلى من اللي أنهى فيها (0 مجانية، 1 أساسي، 2 كامل) خلال 24 ساعة. أي انتقال داخل الموقع أو فتح درس أو جيّة من زر الشراء في صفحة الدرس (#pw) يحذفها.
+   o = نص اختياره لكل سؤال: لو نزلت نشرة بين الاختبار والكود وتغيّر ترتيب الخيارات ترجع إجابته الصحيحة، ولو تغيّر النص أو المفتاح ما نعرض نتيجة غلط */
+let finOff=false;   /* راح لصفحة درس مستقلة: pagehide ما يرجع يحفظها */
+const FIN=LS_KEY+".fin", edNo=()=>window.PW?0:TIER_C?1:2, isO=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+function finDrop(){try{localStorage.removeItem(FIN)}catch(e){}}
+function saveFin(){try{if(!finOff&&route.name==="quiz"&&session&&session.done&&session.ids.length>1){const o={}; for(const k in session.ans)o[k]=QBY[k].o[session.ans[k]]; localStorage.setItem(FIN,JSON.stringify({s:session,o,at:Date.now(),e:edNo()}))}}catch(e){}}
+const okN=(m,k)=>isO(m)&&k.every(x=>isO(m[x]))&&Object.values(m).every(v=>isO(v)&&Number.isInteger(v.c)&&v.n>0);   /* أعداد النتيجة كاملة، وإلا viewResults يفضّي الصفحة */
+function loadFin(){try{const x=JSON.parse(localStorage.getItem(FIN)||"null"); if(!x||!(edNo()>x.e)) return; finDrop(); const s=x.s;
+  if(!(Date.now()-x.at<=SES_TTL)||!isO(s)||!s.done||!Array.isArray(s.ids)||s.ids.length<2||!s.ids.every(id=>QBY[id])||!isO(s.ans)||!isO(s.flags)||!isO(x.o)||!Number.isFinite(s.score)||!okN(s.byD,s.ids.map(id=>QBY[id].d))||!okN(s.byS,s.ids.map(id=>QBY[id].std))) return;
+  for(const k in s.ans){const t=x.o[k], o=(QBY[k]||{o:[]}).o; if(o[s.ans[k]]!==t) s.ans[k]=o.indexOf(t); if(typeof t!=="string"||s.ans[k]<0) return}
+  if(s.ids.filter(id=>s.ans[id]===QBY[id].a).length!==s.cor) return; session=s; route={name:"quiz"}}catch(e){finDrop()}}
 let hidAt=0;
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hidAt=Date.now();saveSes()}else if(hidAt){if(session&&session.mode==="exam"&&!session.done){session.end+=Date.now()-hidAt;saveSes()}hidAt=0}});
 addEventListener("pagehide",saveSes);
+addEventListener("pageshow",e=>{if(e.persisted) saveFin()});
 function render(){
   renderNav();
   const v=document.getElementById("view");
@@ -3073,7 +3108,7 @@ document.addEventListener("click",e=>{
     case "bankLock": if(window.PW)PW.open("بقية "+BANK_LABEL,"single"); break;
     case "plusLock": if(window.PW)PW.open("كامل أسئلة الخمس سنوات الماضية","plus"); break;
     case "plusUp": plusBox=!plusBox; render(); break;
-    case "plusCode":{const c=String((document.getElementById("upc")||{}).value||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(c.length<8){toast("اكتب الكود كاملاً");break} try{localStorage.setItem("qx.code."+TIER_C.site,c);localStorage.setItem("qx.code.last",c)}catch(e){} location.reload(); break}
+    case "plusCode": upTry(b); break;
     case "mzLock": if(window.PW)PW.open("ملزمة أهم 120 سؤالاً"); break;
     case "mzGet": mzGet(b); break;
     case "sumGet": bookView(b, window.SUM, "summary"); break;
@@ -3112,6 +3147,7 @@ function start(data){
   if(data&&data.fc) fc=data.fc;
   const extQ=/^#(questions|bank)$/.test(location.hash);   // يوسف 2026-12-18: الدخول من رابط خارجي (بطاقات الرئيسية) يوقف على صفحة الأسئلة، ما يفتح سؤالاً تلقائياً لا للراجع ولا للمشترك
   const resumed=loadSes(extQ);
+  if(!resumed) loadFin();   /* فتح بالكود من صفحة النتيجة: يرجع لها */
   render(); initRemote(); try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){} if(window.QXEV) QXEV(window.PW?"view_app":"view_app_full");
   addEventListener("qx-deep",()=>{if(route.name==="lesson")render()});
   addEventListener("qx-data",e=>{if(e.detail==="lesson"){applyLesson(); if(route.name==="lesson")render(); return} applyLazy(); if(e.detail==="quick"?route.name==="lesson":(session&&!session.done)||route.name!=="home")render()});

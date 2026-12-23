@@ -213,7 +213,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
 <a class="back" href="../">‹ العودة إلى الاختبارات</a>
 <h1 id="t">الدفع</h1>
 <div id="app"><div class="card res"><div class="spin" aria-hidden="true"></div><p>جاري التحميل…</p></div></div>
-<p class="note">الدفع عبر بوابة دفع سعودية تحت إشراف البنك المركزي السعودي، وبيانات بطاقتك لا تمر على موقعنا ولا نحفظها. <a href="../pricing/">الأسعار والمنتجات</a> · <a href="../refund/">سياسة الاسترجاع</a> · <a href="../terms/">شروط الاشتراك</a> · <a href="../privacy/">الخصوصية</a> · <a href="https://wa.me/966544891340" target="_blank" rel="noopener">تواصل على الواتساب</a><br>البائع: يوسف عبدالرحمن محمد الشمراني (فرد ممارس للعمل الحر) · جدة · contact@yousefalshamrani.com</p>
+<p class="note" style="background:none">الدفع عبر بوابة دفع سعودية تحت إشراف البنك المركزي السعودي، وبيانات بطاقتك لا تمر على موقعنا ولا نحفظها. <a href="../pricing/">الأسعار والمنتجات</a> · <a href="../refund/">سياسة الاسترجاع</a> · <a href="../terms/">شروط الاشتراك</a> · <a href="../privacy/">الخصوصية</a> · <a href="https://wa.me/966544891340" target="_blank" rel="noopener">تواصل على الواتساب</a><br>البائع: يوسف عبدالرحمن محمد الشمراني (فرد ممارس للعمل الحر) · جدة · contact@yousefalshamrani.com</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/moyasar-payment-form@2.2.14/dist/moyasar.umd.js" integrity="sha384-/nQqo9e5biTZ64B2iJIm8vup/sFHkAyDlcgLV1xCi+VXRDTVno6Hc5dCGjpdWE6H" crossorigin="anonymous"></script>
 <script>
@@ -233,6 +233,8 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "تعذّر الاتصال"); return d; }); });
   };
+  // النت مقطوع أو رد الخادم مو مفهوم: رسالة المتصفح إنجليزية (Load failed)، فنعرض نصنا. ورسائل الخادم العربية تطلع كما هي
+  var say = function (e, t) { return esc(/[\u0600-\u06FF]/.test(e.message) ? e.message : "ما قدرنا نتصل بالخادم. تأكد من النت وحاول مرة ثانية" + t); };
   // الكود يُحفظ بنفس مفاتيح lockloader.js، فيفتح الموقع النسخة الكاملة تلقائياً على هذا الجهاز
   // القدرات (J/K/W) والعامة (G/H/R) والمعرفية (M/N/P) أُضيفت 2026-11-30: الحرف ← الموقع كما في tools/lock.mjs (الترقية تفتح موقع الأصل)
   var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"],
@@ -245,7 +247,9 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   var FULL = /^[FXUYCJWGRMPDVZO]/;
   function saveCode(prod, code, back) {
     var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ""), S = SITES[prod] || [], kept = false;
-    S.forEach(function (s) { var o = get("qx.code." + s); if (back && o && o !== n && (back > 1 || FULL.test(o) && !FULL.test(n))) kept = true; else set("qx.code." + s, n); });
+    S.forEach(function (s) { var o = get("qx.code." + s), x = get("qx.exp." + s);
+      if (o !== n && x && x < new Date().toISOString().slice(0, 10)) { o = null; try { localStorage.removeItem("qx.exp." + s); } catch (e) {} }   // كامل منتهي ما يمنع اشتراكه الجديد (المراجع 2026-12-23)
+      if (back && o && o !== n && (back > 1 || FULL.test(o) && !FULL.test(n))) kept = true; else set("qx.code." + s, n); });
     if (!kept) set("qx.code.last", n);
     return S.length > 0 && S.every(function (s) { var o = get("qx.code." + s); return o === n || kept && back !== 3 && !!o; });
   }
@@ -268,7 +272,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   // 2) نموذج الدفع
   function form(prod) {
     post("/v1/pay/start", { product: prod, c: q.get("c") || "", u: q.get("u") || "", src: get("qx.src") || "", stu: q.get("stu") === "1" ? 1 : 0, t: q.get("t") || "" }).then(function (d) {   /* t: رمز الوضع التجريبي على الحي (pay.js)، والناس بدونه يشوفون «غير مفعّل» */
-      set("qx.pay", JSON.stringify({ id: d.id, at: Date.now(), c: q.get("c") || "", u: q.get("u") || "" }));   // u: كود الأساسي للترقية من الموقع (2026-12-20)
+      set("qx.pay", JSON.stringify({ id: d.id, at: Date.now(), p: prod, c: q.get("c") || "", u: q.get("u") || "" }));   // u: كود الأساسي للترقية من الموقع (2026-12-20)
       title.textContent = "ادفع واستلم كودك فوراً"; testBar(d);
       // سياسة الاسترجاع قبل الدفع (المادة 5/6 من عقد ميسّر): ملخّص «باختصار» من صفحة /refund/ حرفياً (legal.py)، والسعر نفسه بأي طريقة دفع (المادة 5/5)
       app.innerHTML = '<div class="card"><p class="k">اشتراكك</p><div class="sum"><span class="nm">' + esc(d.name) + (d.stu ? '<span class="tag">خصم الطالب</span>' : "") + "</span><b><bdi>" + d.price + "</bdi><small>ريال</small>" + (d.full && d.full !== d.price ? "<s><bdi>" + d.full + "</bdi></s>" : "") + "</b></div>" +
@@ -296,16 +300,22 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         on_completed: async function (payment) { if (payment && payment.status === "paid") confirm(d.id, 0); }
       });
     }).catch(function (e) {
-      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">راسلنا على الواتساب</a></div>');
+      card('<div class="res bad"><div class="ic">!</div><p>' + say(e, ".") + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">راسلنا على الواتساب</a></div>');
     });
   }
 
   function lastPay() { try { return JSON.parse(get("qx.pay") || "null"); } catch (e) { return null; } }
-  // s:1 = الدفعة راحت للبنك فعلاً (رجع منها أو أكملها آبل باي)، غير نموذج انفتح وانترك. نفرّق بينهم لو فتح الصفحة من جديد (2026-12-23)
-  function sent(id, back) { var l = lastPay(); if (l && l.id === id) { l.s = 1; set("qx.pay", JSON.stringify(l)); } else if (!back) set("qx.pay", JSON.stringify({ id: id, at: Date.now(), c: "", u: "", s: 1 })); }
+  // s = وقت رجوعه من البنك (أو إكمال آبل باي)، غير نموذج انفتح وانترك. نفرّق بينهم لو فتح الصفحة من جديد (2026-12-23). النشرة الأولى كتبت 1 بدل الوقت، فنحسب لها من at
+  // p = المنتج، n = هل انعرض كودها (2 انحفظ، 3 ما انحفظ) مثل qxSeen
+  function mark(id, k, v) { var l = lastPay(); if (l && l.id === id) { l[k] = v; set("qx.pay", JSON.stringify(l)); } }
+  function sent(id, back) { var l = lastPay(); if (l && l.id === id) mark(id, "s", l.s || Date.now()); else if (!back) set("qx.pay", JSON.stringify({ id: id, at: Date.now(), c: "", u: "", s: Date.now() })); }
+  // مر على رجوعه أكثر من 15 دقيقة: الانتظار 20 ثانية ما يفيده، نعرض له الحالة وطريق الدفع على طول
+  function late(id) { var l = lastPay(); return !!l && l.id === id && Date.now() - (l.s > 1 ? l.s : l.at) > 9e5; }
+  // سهم الخلف من شاشة الحالة يرجع لرابط النموذج (?p=): نعرض حالة دفعته بدل نموذج جديد يضيّع رقمها. الفشل يصفّر s، فيرجع للنموذج عادي
+  function waiting(p) { var l = lastPay(); return p && l && l.s && l.p === p && Date.now() - l.at < 864e5 ? l : null; }
   // رابط دفع جديد لنفس الاشتراك. رابط البوت الموقّع (c) وكود الأساسي (u) ما يرجعون مع البنك، فنأخذهم من آخر دفع محفوظ
   function again(d) {
-    var last = lastPay() || {}, c = q.get("c") || (last.id === d.id ? last.c : ""), u = q.get("u") || (last.id === d.id ? last.u : "");
+    var last = lastPay() || {}, mine = last.id === d.id || last.p === d.product, c = q.get("c") || (mine ? last.c : ""), u = q.get("u") || (mine ? last.u : "");   // p: ضغط «ادفع من جديد» ثم رجع، فآخر محفوظ عملية ثانية لنفس الاشتراك
     return "?p=" + encodeURIComponent(d.product) + (c ? "&c=" + encodeURIComponent(c) : "") + (u ? "&u=" + encodeURIComponent(u) : "");
   }
 
@@ -316,20 +326,20 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     post("/v1/pay/confirm", { id: id }).then(function (d) {
       if (d.status === "paid" && d.code) return done(d, id, back || (tries ? 1 : 0));   // انتظرنا التأكيد: ممكن انفتحت ترقية في تبويب ثاني، فالأساسي ما يغطي الكامل
       if (d.status === "nocode") return later(d);
-      if (d.status === "failed") return failed(d);
-      if (tries < 8) return setTimeout(function () { confirm(id, tries + 1, back); }, 2500);
+      if (d.status === "failed") { mark(id, "s", 0); return failed(d); }
+      if (tries < 8 && !(d.status === "pending" && late(id))) return setTimeout(function () { confirm(id, tries + 1, back); }, 2500);
       card('<div class="res"><div class="ic">…</div><h2>الدفع قيد التأكيد</h2><p>إذا خُصم المبلغ من حسابك، كودك محفوظ ويظهر هنا لما تحدّث الصفحة بعد دقيقة.</p><div class="row"><button class="btn" onclick="location.reload()">حدّث الصفحة</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div>' +
         // الملغية والمنتهية عند ميسّر ترجع pending بعد، فلازم له طريق يدفع منه. أما claiming فالمبلغ وصل، وما نعرض عليه يدفع مرة ثانية
-        (d.status === "pending" && d.product ? '<p style="color:var(--muted)">ما وصلتك رسالة خصم من البنك؟ <a id="again" href="' + esc(again(d)) + '">ادفع من جديد</a></p>' : "") + '</div>');
+        (d.status === "pending" && d.product ? '<p style="color:var(--muted)">ما وصلتك رسالة خصم من البنك بعد 15 دقيقة؟ <a id="again" href="' + esc(again(d)) + '">ادفع من جديد</a></p>' : "") + '</div>');
     }).catch(function (e) {
-      card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><div class="row"><button class="btn" onclick="location.reload()">حاول مرة ثانية</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div></div>');
+      card('<div class="res bad"><div class="ic">!</div><p>' + say(e, "، ولا تدفع مرة ثانية قبل ما تتأكد.") + '</p><div class="row"><button class="btn" onclick="location.reload()">حاول مرة ثانية</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div></div>');
     });
   }
   // الوضع التجريبي (2026-11-30): شريط واضح، والكود الوهمي TEST- لا يُحفظ في الجهاز ولا يُحسب حدث شراء
   function testBar(d) { if (!d || !d.test || document.getElementById("tbar")) return; var b = document.createElement("p"); b.id = "tbar"; b.className = "tbar"; b.textContent = "وضع تجريبي: بطاقات ميسّر التجريبية فقط، ما يُخصم شيء والكود وهمي"; title.parentNode.insertBefore(b, title); }
   function done(d, id, back) {
     var saved = true; testBar(d); if (!d.test) { saved = saveCode(d.product, d.code, back); if (!(back > 1)) ev("pay_paid/" + d.product.toLowerCase()); }   // التحديث والرجوع ما ينحسبون شراء ثاني
-    keep(id, saved ? 2 : 3);
+    keep(id, saved ? 2 : 3); mark(id, "n", saved ? 2 : 3);
     title.textContent = "تم الدفع، مبروك!";
     var site = d.site && d.site.replace("https://yousefalshamrani.com/qiyas/", "../");
     card('<div class="res"><div class="ic">✓</div><h2>' + (saved ? "تم تفعيل اشتراكك" : "وصل الدفع، وهذا كودك") + '</h2><p>' + esc(d.name) + '</p><p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
@@ -387,13 +397,18 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   // الترتيب: رقم الدفع من الرابط (وينمسح منه في keep)، ثم من السجل بعد التحديث أو الرجوع، ثم المنتج، ثم آخر دفع محفوظ
   if (id) confirm(id, 0, 0);
   else if (st.qxPay) confirm(st.qxPay, 0, st.qxSeen || 1);
-  else if (prod) form(prod);
+  else if (prod) {
+    var nav = ""; try { nav = performance.getEntriesByType("navigation")[0].type; } catch (e) {}
+    var w = nav === "back_forward" && waiting(prod); w ? confirm(w.id, 0, w.n || 1) : form(prod);
+  }
   else {
     var last = lastPay();
     // دفع سابق من هذا الجهاز خلال يوم: نعرض كوده إن كان مدفوعاً، أو حالته إن راح للبنك وما تأكد (عشان ما يدفع مرتين)، وإلا قائمة الاشتراكات
-    if (last && Date.now() - last.at < 864e5) post("/v1/pay/confirm", { id: last.id }).then(function (d) { d.status === "paid" && d.code ? done(d, last.id, 1) : d.status === "nocode" ? later(d) : d.status === "claiming" || d.status === "pending" && last.s ? confirm(last.id, 0, 1) : choose(); }).catch(choose);
+    if (last && Date.now() - last.at < 864e5) post("/v1/pay/confirm", { id: last.id }).then(function (d) { d.status === "paid" && d.code ? done(d, last.id, last.n || 1) : d.status === "nocode" ? later(d) : d.status === "claiming" || d.status === "pending" && last.s ? confirm(last.id, 0, 1) : choose(); }).catch(function () { last.s ? confirm(last.id, 0, last.n || 1) : choose(); });   // الخادم ما رد: اللي راح للبنك يشوف «حاول مرة ثانية» بدل الأسعار
     else choose();
   }
+  // نفس الرجوع لما المتصفح يعيد الصفحة من ذاكرته (سفاري): السكربت ما يشتغل من جديد
+  addEventListener("pageshow", function (e) { var w = e.persisted && waiting((new URLSearchParams(location.search).get("p") || "").toUpperCase()); if (w) confirm(w.id, 0, w.n || 1); });
 })();
 </script>
 <script>(function(){try{var k="qx.gads";if(/[?&](gclid|gbraid|wbraid)=|[?&]src=gads\b/.test(location.search))localStorage.setItem(k,"1");if(localStorage.getItem(k)!=="1")return}catch(e){return}var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id=AW-341680170";document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag("js",new Date());gtag("config","AW-341680170");document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(a)gtag("event","conversion",{send_to:"AW-341680170/0X63CMTU860dEKrA9qIB"})},true)})();</script>
