@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"f85KOV39rwE7PoEn","src":"full.dat?v=ba514638e932","keys":null,"plus":{"it":120000,"iv":"uhrp5Eo0DzJezPwO","src":"full2.dat?v=b2654c19589a","keys":null},"keysSrc":"lock-keys2.json?v=apx56"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"f85KOV39rwE7PoEn","src":"full.dat?v=ba514638e932","keys":null,"plus":{"it":120000,"iv":"uhrp5Eo0DzJezPwO","src":"full2.dat?v=b2654c19589a","keys":null},"keysSrc":"lock-keys2.json?v=1s5pmda"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -10,6 +10,9 @@
   var set = function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   // كود واحد لكل المواقع لو كان منتجاً مشتركاً: نجرّب كود الموقع ثم آخر كود دخل في أي موقع
   function stored() { return get(KEY) || get("qx.code.last"); }
+  // المتصفح ما يحفظ (2026-12-23): الفتح المؤقت يمرّر الكود في history.state لنفس الصفحة بس (لا رابط ولا موقع ثاني)، ويمشي في نفس فتح الكود المحفوظ: نفس الباقة ونفس فحص التاريخ
+  function tmpGet() { try { return (history.state && history.state.qxTmp) || null; } catch (e) { return null; } }
+  function tmpSet(c) { try { var o = {}, s = history.state; for (var k in s || {}) if (k !== "qxTmp") o[k] = s[k]; if (c) o.qxTmp = c; history.replaceState(o, ""); return tmpGet() === (c || null); } catch (e) { return false; } }
   // ملف الاشتراك: أي رد غير سليم يعتبر فشل تنزيل، مو كود غلط (2026-11-05)
   function load(src, fresh) { var p = fetch(src, { cache: fresh ? "reload" : "force-cache" }).then(function (r) { if (!r.ok) throw new Error("dat " + r.status); return r.arrayBuffer(); }); p.catch(function () {}); return p; }
   async function decrypt(S, te, T, k, n, base, kek2) {
@@ -97,25 +100,28 @@
   function expNote(e) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(e || ""); if (!m) return ""; return '<div id="qx-exp" style="position:fixed;z-index:99999;inset-inline:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:340px;box-sizing:border-box;padding:10px 14px;border-radius:12px;background:#0f1f17;color:#e6f1ea;font:500 14px/1.6 system-ui,sans-serif;text-align:center;direction:rtl;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.28);transition:opacity .4s">اشتراكك شغّال إلى ' + Number(m[3]) + " " + MON[Number(m[2]) - 1] + " " + m[1] + '</div><script>setTimeout(function(){var x=document.getElementById("qx-exp");if(x){x.style.opacity=0;setTimeout(function(){x.remove()},500)}},7000)<\/script>'; }
   function show(html) { document.open(); document.write(html); document.close(); }
   // الكود محفوظ لكن الفتح فشل (نت ضعيف): لا نمسح الكود، ونعرض إعادة المحاولة (2026-11-05)
-  function failed() { show('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نسختك الكاملة</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1f17;color:#e6f1ea;font:500 16px/1.8 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box"><div style="max-width:340px"><p style="margin:0 0 18px">ما قدرنا نفتح نسختك الحين. تأكد من النت، ثم حدّث الصفحة.</p><button onclick="location.reload()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1F6B4C;color:#fff;font:600 16px system-ui,sans-serif">تحديث الصفحة</button><button onclick="try{Object.keys(localStorage).forEach(function(k){if(/^qx\\.code\\./.test(k))localStorage.removeItem(k)})}catch(e){}location.reload()" style="width:100%;margin-top:10px;padding:12px;border:0;background:none;color:#cfe3d8;font:500 14px system-ui,sans-serif;text-decoration:underline">إدخال الكود من جديد</button></div></body></html>'); }
+  function failed() { show('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نسختك الكاملة</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1f17;color:#e6f1ea;font:500 16px/1.8 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box"><div style="max-width:340px"><p style="margin:0 0 18px">ما قدرنا نفتح نسختك الحين. تأكد من النت، ثم حدّث الصفحة.</p><button onclick="location.reload()" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1F6B4C;color:#fff;font:600 16px system-ui,sans-serif">تحديث الصفحة</button><button onclick="try{Object.keys(localStorage).forEach(function(k){if(/^qx\\.code\\./.test(k))localStorage.removeItem(k)})}catch(e){}try{history.replaceState(null,\'\')}catch(e){}location.reload()" style="width:100%;margin-top:10px;padding:12px;border:0;background:none;color:#cfe3d8;font:500 14px system-ui,sans-serif;text-decoration:underline">إدخال الكود من جديد</button></div></body></html>'); }
   window.__QXUNLOCK = async function (code) {
     var c = code, r;
     try { r = await open(c); } catch (e) { r = { err: "stale" }; }
     if (r.err === "wrong") { var x = pick(code); if (x && norm(x) !== norm(code)) { c = x; try { r = await open(c); } catch (e) { r = { err: "stale" }; } } }
     if (r.html) { set(KEY, norm(c)); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set("qx.giftx." + L.site, null); }
     else if (r.err === "stale") set(KEY, norm(c));   // الكود صحيح: بعد التحديث يفتح لحاله
+    // نقرأه بعد الحفظ (2026-12-23): ذاكرة ممتلئة أو ممنوعة كانت تقول «تم» ثم ترجع مجانية. tmp يفتح مؤقتاً، وللمواد اللي دروسها داخل الصفحة بس:
+    //   الدروس المستقلة (l/) تاخذ مفتاحها QDK من الجهاز، فتبقى مقفولة وتعرض الشراء على مشترك
+    if (r.html) { r.saved = norm(stored()) === norm(c); if (!r.saved && !/window\.QDK\s*=/.test(r.html)) r.tmp = function () { return tmpSet(norm(c)); }; }
     return r;
   };
-  var c = stored(); if (!c) return;
+  var c = stored(), tmp = c ? null : tmpGet(); c = c || tmp; if (!c) return;
   try { var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = "https://api.yousefalshamrani.com"; pc.crossOrigin = "anonymous"; (document.head || document.documentElement).appendChild(pc); } catch (e) {}   // (ب2) اتصال مبكر بالخادم لمن معه كود
   // أوقف تحليل بقية النسخة المجانية حتى لا تعمل سكربتاتها، وأظهر شاشة تحميل هادئة
   document.write('<style>html,body{background:#0f1f17}</style><div style="position:fixed;inset:0;display:grid;place-items:center;font:600 15px/1.6 system-ui,sans-serif;color:#cfe3d8">جاري فتح نسختك الكاملة…</div><plaintext style="display:none">');
   open(c, true).then(function (r) {
-    if (r.html) { var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
+    if (r.html) { var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) || r.gift ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
       if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { set(KEY, null); if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, o.g ? "gift" : o.e); location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
       return; }
     if (r.err === "stale") return failed();
-    if (get(KEY)) set(KEY, null); else set("qx.code.last", null);
+    if (tmp) { if (!tmpSet(null)) return failed(); } else if (get(KEY)) set(KEY, null); else set("qx.code.last", null);
     if (r.err === "expired") { set("qx.expired." + L.site, r.gift ? "gift" : r.exp); set("qx.giftx." + L.site, null); if (r.gift) forget(c); }
     location.reload();
   }).catch(failed);
@@ -2037,6 +2043,16 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     dim.querySelector("#pw-c").addEventListener("keydown", function (e) { if (e.key === "Enter") tryCode(); });
   }
   function close(now) { if (!dim) return; var d = dim; dim = null; try { var ae = document.activeElement; if (ae && ae.id === "pw-c") ae.blur(); } catch (e) {} unlockScroll(); document.documentElement.classList.remove("pw-open", "pw-kb"); if (now) return d.remove(); var H0 = document.documentElement; H0.classList.add("pw-closing"); setTimeout(function () { H0.classList.remove("pw-closing"); }, 360); var s0 = d.querySelector(".pw-sheet"); if (s0) s0.style.transform = ""; d.classList.remove("on"); setTimeout(function () { d.remove(); }, 320); }
+  // الكود صحيح والمتصفح ما حفظه (2026-12-23): نقول الحقيقة بدل «تم» ثم صفحة مجانية. الفتح المؤقت يظهر بس إذا كل المحتوى يفتح بلا حفظ (r.tmp من lockloader)
+  function noSave(m, r) {
+    m.className = "pw-msg"; m.textContent = "كودك صحيح، بس متصفحك هذا ما يحفظه. افتح الموقع من متصفح ثاني (سفاري أو كروم العادي، مو التصفح الخفي) وأدخل الكود هناك.";
+    if (!r.tmp) return;
+    var b = document.createElement("button"), s = document.createElement("small"); b.type = "button"; b.id = "pw-tmp"; b.textContent = "افتحه هنا مؤقتاً";
+    b.style.cssText = "display:block;width:100%;margin-top:8px;padding:10px;border:0;border-radius:10px;background:#1F6B4C;color:#fff;font:inherit;font-weight:700;cursor:pointer";
+    s.style.cssText = "display:block;margin-top:6px"; s.textContent = "إذا حدّثت الصفحة أو قفلتها تحتاج تدخل الكود مرة ثانية، وتقدمك ما ينحفظ هنا.";
+    b.onclick = function () { if (r.tmp()) location.reload(); else { b.remove(); s.remove(); } };
+    m.appendChild(b); m.appendChild(s);
+  }
   var PAGE_ID = Date.now() + "-" + Math.random();   // يميّز تحميل الصفحة: نعرف إذا حدّثها العميل بين محاولتين
   async function tryCode() {
     var inp = document.getElementById("pw-c"), m = document.getElementById("pw-m"), v = inp.value.trim();
@@ -2046,6 +2062,7 @@ window.__PWCFG = {"exam":"الاختبار التربوي العام","until":""
     var r = await window.__QXUNLOCK(v); ev("code_entered/" + C.site + "/" + (r && r.html ? "ok" : r && r.err === "stale" ? "stale" : "bad"));
     setTimeout(function () { try { m.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 60);   // في الآيفون الرسالة كانت تحت حافة الشاشة وما تبان (2026-11-05)
     var FK = "qx.codefail." + C.site, fl = function (x) { try { if (x === undefined) return JSON.parse(localStorage.getItem(FK) || "null"); if (x === null) localStorage.removeItem(FK); else localStorage.setItem(FK, JSON.stringify(x)); } catch (e) { return false; } };
+    if (r && r.html && r.saved === false) { fl(null); ev("code_entered/" + C.site + "/nosave"); return noSave(m, r); }
     if (r && r.html) { fl(null); m.className = "pw-msg good"; m.textContent = r.gift ? "دخول مجاني" : "تم. تنفتح نسختك الكاملة الآن…"; try { localStorage.removeItem("qx.expired." + C.site); } catch (e) {} setTimeout(function () { location.reload(); }, 600); return; }
     m.className = "pw-msg bad";
     if (r && r.err === "expired") { m.textContent = r.gift ? "انتهت صلاحية الكود المجاني." : "هذا الكود انتهت صلاحيته."; return; }

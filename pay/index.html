@@ -238,11 +238,19 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"],
     J: ["qudurat"], K: ["qudurat"], W: ["qudurat"], G: ["gat"], H: ["gat"], R: ["gat"], M: ["cog"], N: ["cog"], P: ["cog"],
     D: ["islamic"], Q: ["islamic"], V: ["islamic"], Z: ["arabic"], L: ["arabic"], O: ["arabic"] };   // الإسلامية (كانت ناقصة: الكود ينحفظ في qx.code.last فقط، ويضيع لو اشترى كوداً ثانياً بعده) والعربية 2026-12-17 (الخادم يرفض حروفها لين AR_LIVE)
-  function saveCode(prod, code) {
-    var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
-    (SITES[prod] || []).forEach(function (s) { set("qx.code." + s, n); });
-    set("qx.code.last", n);
+  // ترجع هل انحفظ فعلاً (نقرأه بعد الكتابة، 2026-12-23): ذاكرة ممتلئة أو ممنوعة كانت تقول «ينفتح تلقائياً» وهو ما انحفظ.
+  // back = 0 دفعة جاية من البنك أو آبل باي الحين. غيرها عرض ثاني (تحديث، رجوع، qx.pay): 1 ما انعرض كودها قبل، 2 انعرض وانحفظ، 3 انعرض وما انحفظ.
+  //   في العرض الثاني ما نكتب فوق كود ثاني في الجهاز إذا هذي انعرضت قبل، ولا نكتب الأساسي فوق الكامل أبداً (اشترى الأساسي ثم رقّى ثم ضغط رجوع).
+  //   أما ترقية كانت «قيد التأكيد» واكتملت بعد التحديث فتنكتب، لأنها أول مرة
+  var FULL = /^[FXUYCJWGRMPDVZO]/;
+  function saveCode(prod, code, back) {
+    var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ""), S = SITES[prod] || [], kept = false;
+    S.forEach(function (s) { var o = get("qx.code." + s); if (back && o && o !== n && (back > 1 || FULL.test(o) && !FULL.test(n))) kept = true; else set("qx.code." + s, n); });
+    if (!kept) set("qx.code.last", n);
+    return S.length > 0 && S.every(function (s) { var o = get("qx.code." + s); return o === n || kept && back !== 3 && !!o; });
   }
+  // رقم الدفع في history.state (2026-12-23): ما يظهر في الرابط، ويبقى بعد التحديث حتى لو الجهاز ما يحفظ، فاللي دفع يشوف حالة دفعته بدل قائمة الأسعار
+  function keep(id, seen) { try { history.replaceState({ qxPay: id, qxSeen: seen || 0 }, "", location.pathname); } catch (e) {} }
   // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
   var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 2", [["F", "كامل الأسئلة", 89], ["E", "أهم 120 سؤالاً", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 20]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
 
@@ -292,31 +300,48 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     });
   }
 
+  function lastPay() { try { return JSON.parse(get("qx.pay") || "null"); } catch (e) { return null; } }
+  // s:1 = الدفعة راحت للبنك فعلاً (رجع منها أو أكملها آبل باي)، غير نموذج انفتح وانترك. نفرّق بينهم لو فتح الصفحة من جديد (2026-12-23)
+  function sent(id, back) { var l = lastPay(); if (l && l.id === id) { l.s = 1; set("qx.pay", JSON.stringify(l)); } else if (!back) set("qx.pay", JSON.stringify({ id: id, at: Date.now(), c: "", u: "", s: 1 })); }
+  // رابط دفع جديد لنفس الاشتراك. رابط البوت الموقّع (c) وكود الأساسي (u) ما يرجعون مع البنك، فنأخذهم من آخر دفع محفوظ
+  function again(d) {
+    var last = lastPay() || {}, c = q.get("c") || (last.id === d.id ? last.c : ""), u = q.get("u") || (last.id === d.id ? last.u : "");
+    return "?p=" + encodeURIComponent(d.product) + (c ? "&c=" + encodeURIComponent(c) : "") + (u ? "&u=" + encodeURIComponent(u) : "");
+  }
+
   // 3) بعد الدفع: نسأل الخادم (وهو يسأل البوابة بنفسه) ونعرض الكود
-  function confirm(id, tries) {
-    title.textContent = "نتأكد من الدفع";
+  function confirm(id, tries, back) {
+    title.textContent = "نتأكد من الدفع"; if (!tries) { keep(id, back > 1 ? back : 0); sent(id, back); }
     if (!tries) card('<div class="res"><div class="spin" aria-hidden="true"></div><p>لحظات، نتأكد من وصول المبلغ…</p></div>');
     post("/v1/pay/confirm", { id: id }).then(function (d) {
-      if (d.status === "paid" && d.code) return done(d);
+      if (d.status === "paid" && d.code) return done(d, id, back || (tries ? 1 : 0));   // انتظرنا التأكيد: ممكن انفتحت ترقية في تبويب ثاني، فالأساسي ما يغطي الكامل
       if (d.status === "nocode") return later(d);
       if (d.status === "failed") return failed(d);
-      if (tries < 8) return setTimeout(function () { confirm(id, tries + 1); }, 2500);
-      card('<div class="res"><div class="ic">…</div><h2>الدفع قيد التأكيد</h2><p>إذا خُصم المبلغ من حسابك، كودك محفوظ ويظهر هنا لما تحدّث الصفحة بعد دقيقة.</p><div class="row"><button class="btn" onclick="location.reload()">حدّث الصفحة</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div></div>');
+      if (tries < 8) return setTimeout(function () { confirm(id, tries + 1, back); }, 2500);
+      card('<div class="res"><div class="ic">…</div><h2>الدفع قيد التأكيد</h2><p>إذا خُصم المبلغ من حسابك، كودك محفوظ ويظهر هنا لما تحدّث الصفحة بعد دقيقة.</p><div class="row"><button class="btn" onclick="location.reload()">حدّث الصفحة</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div>' +
+        // الملغية والمنتهية عند ميسّر ترجع pending بعد، فلازم له طريق يدفع منه. أما claiming فالمبلغ وصل، وما نعرض عليه يدفع مرة ثانية
+        (d.status === "pending" && d.product ? '<p style="color:var(--muted)">ما وصلتك رسالة خصم من البنك؟ <a id="again" href="' + esc(again(d)) + '">ادفع من جديد</a></p>' : "") + '</div>');
     }).catch(function (e) {
       card('<div class="res bad"><div class="ic">!</div><p>' + esc(e.message) + '</p><div class="row"><button class="btn" onclick="location.reload()">حاول مرة ثانية</button><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">تواصل معنا</a></div></div>');
     });
   }
   // الوضع التجريبي (2026-11-30): شريط واضح، والكود الوهمي TEST- لا يُحفظ في الجهاز ولا يُحسب حدث شراء
   function testBar(d) { if (!d || !d.test || document.getElementById("tbar")) return; var b = document.createElement("p"); b.id = "tbar"; b.className = "tbar"; b.textContent = "وضع تجريبي: بطاقات ميسّر التجريبية فقط، ما يُخصم شيء والكود وهمي"; title.parentNode.insertBefore(b, title); }
-  function done(d) {
-    testBar(d); if (!d.test) { saveCode(d.product, d.code); ev("pay_paid/" + d.product.toLowerCase()); }
+  function done(d, id, back) {
+    var saved = true; testBar(d); if (!d.test) { saved = saveCode(d.product, d.code, back); if (!(back > 1)) ev("pay_paid/" + d.product.toLowerCase()); }   // التحديث والرجوع ما ينحسبون شراء ثاني
+    keep(id, saved ? 2 : 3);
     title.textContent = "تم الدفع، مبروك!";
     var site = d.site && d.site.replace("https://yousefalshamrani.com/qiyas/", "../");
-    card('<div class="res"><div class="ic">✓</div><h2>تم تفعيل اشتراكك</h2><p>' + esc(d.name) + '</p><p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
-      '<div class="row"><a class="btn" href="' + esc(site) + '">افتح النسخة الكاملة</a><button class="btn q" id="cp">انسخ الكود</button></div>' +
-      '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط " + (d.btn ? "«" + esc(d.btn) + "»" : "زر الترقية") + "</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>اضغط «افتح النسخة الكاملة» ثم «عندك كود؟»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>" +
+    card('<div class="res"><div class="ic">✓</div><h2>' + (saved ? "تم تفعيل اشتراكك" : "وصل الدفع، وهذا كودك") + '</h2><p>' + esc(d.name) + '</p><p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
+      (saved ? '<div class="row"><a class="btn" href="' + esc(site) + '">افتح النسخة الكاملة</a><button class="btn q" id="cp">انسخ الكود</button></div>' : '<div class="row"><button class="btn" id="cp">انسخ الكود</button></div>') +
+      (!saved ? '<div class="steps" id="nosave">دفعك وصل، فلا تدفع مرة ثانية. بس متصفحك هذا ما يحفظ الكود، فما ينفتح الموقع هنا لحاله. انسخ الكود أو صوّره الحين، وبعدها:<ol><li>افتح الموقع من متصفح ثاني (سفاري أو كروم العادي، مو التصفح الخفي)</li><li>ادخل اختبارك واضغط «عندي كود»</li><li>الصق الكود واضغط «فتح»</li></ol></div>' :
+      '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط " + (d.btn ? "«" + esc(d.btn) + "»" : "زر الترقية") + "</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>اضغط «افتح النسخة الكاملة» ثم «عندي كود»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>") +
       '<p class="note">' + (d.chat ? "وصلك الكود أيضاً في محادثة البوت. " : "احفظ الكود عندك (صورة شاشة تكفي). ") + "الكود خاص بك وحدك، ولا يُشارك مع غيرك.</p></div>");
-    document.getElementById("cp").onclick = function () { var b = this, ok = function () { b.textContent = "تم النسخ ✓"; }; if (navigator.clipboard) navigator.clipboard.writeText(d.code).then(ok, ok); else ok(); };
+    document.getElementById("cp").onclick = function () { var b = this, ok = function () { b.textContent = "تم النسخ ✓"; };
+      // فشل النسخ كان يقول «تم النسخ» (2026-12-23): نجرّب الطريقة القديمة، وإذا فشلت نحدّد له الكود ونقول له
+      var old = function () { var y = false; try { var t = document.createElement("textarea"); t.value = d.code; t.readOnly = true; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select(); y = document.execCommand("copy"); t.remove(); } catch (e) {} if (y) return ok();
+        try { getSelection().selectAllChildren(document.getElementById("code")); } catch (e) {} b.textContent = "ما انتسخ، انسخه بيدك"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).then(ok, old); else old(); };
     if (PHONE_ON && !d.test) phoneCard(d);
   }
   // رقم الجوال بعد الدفع (يوسف 2026-12-20، بدل الإيميل): ميسّر وآبل باي ما يعطوننا الرقم، فنطلبه هنا اختيارياً بغرض معلن.
@@ -355,24 +380,18 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   }
   function failed(d) {
     title.textContent = "ما تمت العملية";
-    // رابط البوت الموقّع (c) لا يرجع مع البنك، فنأخذه من آخر دفع محفوظ حتى تبقى المحاولة الثانية مربوطة بمحادثته
-    var last = {}; try { last = JSON.parse(get("qx.pay") || "{}") || {}; } catch (e) {}
-    var c = q.get("c") || (last.id === d.id ? last.c : "");
-    var u = q.get("u") || (last.id === d.id ? last.u : "");
-    var again = "?p=" + encodeURIComponent(d.product) + (c ? "&c=" + encodeURIComponent(c) : "") + (u ? "&u=" + encodeURIComponent(u) : "");
-    card('<div class="res bad"><div class="ic">✕</div><h2>ما اكتمل الدفع</h2><p>رفض البنك العملية أو أُلغيت، وما خُصم منك شيء.</p>' + (d.message ? '<p class="note">رد البنك: ' + esc(d.message) + "</p>" : "") + '<div class="row"><a class="btn" href="' + again + '">حاول مرة ثانية</a><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">ادفع بالتحويل</a></div></div>');
+    card('<div class="res bad"><div class="ic">✕</div><h2>ما اكتمل الدفع</h2><p>رفض البنك العملية أو أُلغيت، وما خُصم منك شيء.</p>' + (d.message ? '<p class="note">رد البنك: ' + esc(d.message) + "</p>" : "") + '<div class="row"><a class="btn" href="' + esc(again(d)) + '">حاول مرة ثانية</a><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">ادفع بالتحويل</a></div></div>');
   }
 
-  var id = q.get("id"), prod = (q.get("p") || "").toUpperCase();
-  if (id) {
-    // نحتفظ بالمنتج ورابط البوت في الرابط عند الرجوع، ونمسح رقم الدفع من شريط العنوان
-    try { history.replaceState(null, "", location.pathname); } catch (e) {}
-    confirm(id, 0);
-  } else if (prod) form(prod);
+  var id = q.get("id"), prod = (q.get("p") || "").toUpperCase(), st = {}; try { st = history.state || {}; } catch (e) {}
+  // الترتيب: رقم الدفع من الرابط (وينمسح منه في keep)، ثم من السجل بعد التحديث أو الرجوع، ثم المنتج، ثم آخر دفع محفوظ
+  if (id) confirm(id, 0, 0);
+  else if (st.qxPay) confirm(st.qxPay, 0, st.qxSeen || 1);
+  else if (prod) form(prod);
   else {
-    var last = null; try { last = JSON.parse(get("qx.pay") || "null"); } catch (e) {}
-    // دفع سابق من هذا الجهاز خلال يوم: نعرض كوده إن كان مدفوعاً، وإلا قائمة الاشتراكات
-    if (last && Date.now() - last.at < 864e5) post("/v1/pay/confirm", { id: last.id }).then(function (d) { d.status === "paid" && d.code ? done(d) : choose(); }).catch(choose);
+    var last = lastPay();
+    // دفع سابق من هذا الجهاز خلال يوم: نعرض كوده إن كان مدفوعاً، أو حالته إن راح للبنك وما تأكد (عشان ما يدفع مرتين)، وإلا قائمة الاشتراكات
+    if (last && Date.now() - last.at < 864e5) post("/v1/pay/confirm", { id: last.id }).then(function (d) { d.status === "paid" && d.code ? done(d, last.id, 1) : d.status === "nocode" ? later(d) : d.status === "claiming" || d.status === "pending" && last.s ? confirm(last.id, 0, 1) : choose(); }).catch(choose);
     else choose();
   }
 })();
