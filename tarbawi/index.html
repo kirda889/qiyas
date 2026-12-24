@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"X54SvLt4vcGXeMKa","src":"full.dat?v=3d432de4aaec","keys":null,"plus":{"it":120000,"iv":"v7PZBq1L7NYJWi+n","src":"full2.dat?v=1535b8983430","keys":null},"keysSrc":"lock-keys2.json?v=rxlczd"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"QNVcASqUK7ZR7yw+","src":"full.dat?v=7c63b559b215","keys":null,"plus":{"it":120000,"iv":"qOoe+JG0G60Ve+Er","src":"full2.dat?v=bee48c5aa234","keys":null},"keysSrc":"lock-keys2.json?v=m2v1bd"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -14,10 +14,10 @@
   var SS = { english1: "english2", english2: "english1" }[L.site], SK = SS ? "qx.code." + SS : null, NK = "qx.sisno." + L.site, BK = "qx.base.";
   // بصمة المفاتيح: ملفها، ولو كانت داخل الصفحة (الإنجليزي) فمن معرّفاتها. مو L.iv: lock.mjs يعيد نفس iv لو المحتوى ما تغيّر، فكود جديد ما كان يبان (2026-12-24)
   function kv() { if (L.keysSrc) return L.keysSrc; var s = Object.keys(L.keys || {}).concat(Object.keys((L.plus && L.plus.keys) || {})).join(), h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return "k" + (h >>> 0).toString(36); }
-  // الأساسي ينحفظ هنا كل ما انفتح (كل المواد)، ولو حل محله كامل من خانة الترقية أو صفحة الدفع وانتهى قبله يرجع لحاله (2026-12-24). الإنجليزي: بقائمة لكل مادة من الثنتين
-  function bases(s) { return (get(BK + s) || "").split(",").map(norm).filter(Boolean); }
-  function baseAdd(c) { c = norm(c); if (c && !(SK && /^[FXCA]/.test(c)) && bases(L.site)[0] !== c) [L.site].concat(SS || []).forEach(function (s) { set(BK + s, [c].concat(bases(s).filter(function (x) { return x !== c; })).slice(0, 3).join()); }); }
-  function baseBack(c) { var l = norm(get("qx.code.last")); if (get(KEY) || (/^C/.test(l) && l !== norm(c))) return false; var b = bases(L.site).filter(function (x) { return x !== norm(c); }), v = b.join(); set(BK + L.site, v || null); if ((get(BK + L.site) || "") !== v || !b[0]) return false; set("qx.exp." + L.site, null); set(KEY, b[0]); return norm(get(KEY)) === b[0]; }
+  // الأساسي اللي حل محله كامل ينحفظ هنا لكل مادة من الثنتين بقائمتها، ويرجع لو انتهى الكامل قبله (2026-12-24)
+  function bases(s) { return (get(BK + s) || "").split(",").filter(Boolean); }
+  function baseAdd(c) { c = norm(c); if (SK && c && !/^[FXCA]/.test(c)) [L.site, SS].forEach(function (s) { set(BK + s, [c].concat(bases(s).filter(function (x) { return x !== c; })).slice(0, 3).join()); }); }
+  function baseBack(c) { if (!SK || get(KEY)) return false; var b = bases(L.site).filter(function (x) { return x !== norm(c); }), v = b.join(); set(BK + L.site, v || null); if ((get(BK + L.site) || "") !== v || !b[0]) return false; set(KEY, b[0]); return norm(get(KEY)) === b[0]; }
   function sis() { var s = SK ? get(SK) : null, no = s ? get(NK) : null; return s && no !== norm(s) + "|x" && no !== norm(s) + "|" + kv() ? s : null; }
   function sisNo(c, x) { if (!SK || norm(get(SK)) !== norm(c)) return true; var v = norm(c) + "|" + (x ? "x" : kv()); set(NK, v); return get(NK) === v; }
   // كامل جديد هنا ينحفظ للمادة الأخت مثل صفحة الدفع، إلا إذا عندها كامل ثاني ساري
@@ -119,7 +119,7 @@
     var c = code, r;
     try { r = await open(c); } catch (e) { r = { err: "stale" }; }
     if (r.err === "wrong") { var x = pick(code); if (x && norm(x) !== norm(code)) { c = x; try { r = await open(c); } catch (e) { r = { err: "stale" }; } } }
-    if (r.html) { if (r.plus && norm(get(KEY)) !== norm(c)) SK && baseAdd(get(KEY)); set(KEY, norm(c)); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set("qx.giftx." + L.site, null); if (r.plus && !r.gift && norm(get(KEY)) === norm(c)) sisSave(norm(c)); }
+    if (r.html) { if (r.plus && norm(get(KEY)) !== norm(c)) baseAdd(get(KEY)); set(KEY, norm(c)); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set("qx.giftx." + L.site, null); if (r.plus && !r.gift && norm(get(KEY)) === norm(c)) sisSave(norm(c)); }
     else if (r.err === "stale") set(KEY, norm(c));   // الكود صحيح: بعد التحديث يفتح لحاله
     // نقرأه بعد الحفظ (2026-12-23): ذاكرة ممتلئة أو ممنوعة كانت تقول «تم» ثم ترجع مجانية. tmp يفتح مؤقتاً، وللمواد اللي دروسها داخل الصفحة بس:
     //   الدروس المستقلة (l/) تاخذ مفتاحها QDK من الجهاز، فتبقى مقفولة وتعرض الشراء على مشترك
@@ -134,7 +134,7 @@
     if (r.html && !r.plus) r = { err: "wrong" };
     if (!r.html) { set(gk, g0); return { err: r.err }; }
     set(KEY, norm(c)); if (get(KEY) !== norm(c)) { set(gk, g0); if (old && get(KEY) !== old) set(KEY, old); return { err: "nosave" }; }
-    if (SK) baseAdd(old); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set(gk, null); set("qx.expired." + L.site, null); if (!r.gift) sisSave(norm(c)); return { ok: 1 };
+    baseAdd(old); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set(gk, null); set("qx.expired." + L.site, null); if (!r.gift) sisSave(norm(c)); return { ok: 1 };
   };
   // نمسح الكود اللي جرّبناه بس: لو تبويب ثاني رقّى وإحنا نفحص، كوده الجديد يبقى
   function drop(c) { if (norm(get(KEY)) === norm(c)) set(KEY, null); }
@@ -144,7 +144,6 @@
   document.write('<style>html,body{background:#0f1f17}</style><div style="position:fixed;inset:0;display:grid;place-items:center;font:600 15px/1.6 system-ui,sans-serif;color:#cfe3d8">جاري فتح نسختك الكاملة…</div><plaintext style="display:none">');
   open(c, true).then(function (r) {
     if (r.html) { if (SK && !tmp && !get(KEY) && norm(get(SK)) === norm(c)) set(KEY, norm(c));   // كود الأخت فتح: ينحفظ لهذي المادة، فالترقية تاخذ الكود الصحيح لا «آخر كود»
-      if (!r.plus && !r.gift && !tmp && !get("qx.giftx." + L.site) && norm(get(KEY)) === norm(c)) baseAdd(c);
       var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) || r.gift ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
       if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { if (!tmp && norm(stored()) !== norm(c)) return location.reload(); drop(c); if (!sisNo(c, 1)) return; if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, baseBack(c) ? null : o.g ? "gift" : o.e); set("qx.exp." + L.site, o.e); /* 2026-12-24: التاريخ القديم البعيد كان يفتح «آخر كود» قبل رد الخادم فيعيد التحميل بلا توقف */ location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
       return; }
@@ -2667,7 +2666,7 @@ function viewHome(){
     </div></details>
     <div class="row" style="justify-content:space-between"><div id="syncline" class="sync"></div><span class="row">${window.SITE_CFG&&window.SITE_CFG.hub?`<a class="btn sm quiet" href="${window.SITE_CFG.hub}" style="text-decoration:none">كل الاختبارات</a>`:""}<button class="btn sm quiet" data-go="settings">الإعدادات والتقرير</button></span></div>
     <div class="qr-full" data-exam="tarbawi" id="qreviews" style="margin-bottom:14px"></div>
-    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 25 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
+    <div class="credit"><span class="cm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><div><div class="ck">إعداد وتصميم · آخر تحديث: 24 ديسمبر 2026</div><div class="cn">الأستاذ يوسف الشمراني</div></div><span class="vcount" hidden><span class="ck">الزوار</span><b class="vcount-n"></b></span></div>
   </section>`;
 }
 function viewPlan(){
