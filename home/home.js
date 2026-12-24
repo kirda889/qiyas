@@ -38,6 +38,11 @@
       past: '+700', st: [['22', 'درساً'], ['+1,100', 'سؤال'], ['3', 'محاكيات']], btn: 'ابدأ مذاكرة English 2', free: 20,
       price: [['كامل الأسئلة', '89 ريال'], ['أهم 120 سؤالاً', '59 ريال']],
       get: [['دروس', ' بالخرائط والشروح على كل معيار'], ['829 مصطلحاً', ' بالإنجليزي كما ترد في الاختبار، و 83 فيديو شرح'], ['88 سؤالاً', ' في كل اختبار محاكٍ، تعطيك مستواك المتوقع'], ['ملزمة أهم 120 سؤالاً', ' (PDF) مرتبة على المعايير'], ['ملزمتا الشرح', ' المختصرة والمفصّلة، تُقرأ في الموقع'], ['بطاقات المصطلحات', ' وخلاصة الفخاخ (60 فخاً)']] },
+    /* إنجليزي 1 (2026-12-24): تظهر بس لما البناء يمرر QH.english1 (QX_EN1). الأعداد والسعر يكتبها البناء */
+    { k: 'english1', href: 'english1/', name: 'الاختبار التخصصي English 1', nameAr: 'الاختبار التخصصي', nameEn: 'English 1', ic: ['التخصصي', 'EN1'], c: '#7A3B63', tint: '#F5E8F0',
+      who: 'الجزء التخصصي: اللغة الإنجليزية 1، لمعلمي المرحلة الابتدائية.', line: 'كود واحد يفتح لك الاختبارين 1 و2.',
+      past: '0', pastText: 'سؤالاً بتعليل لكل خيار', st: [['0', 'درساً'], ['0', 'معايير'], ['0', 'محاكيات']], btn: 'ابدأ مذاكرة English 1', free: 15, freeHref: 'english1/quiz/',
+      price: [], get: [] },
     { k: 'qudurat', href: 'qudurat/', name: 'قدرات الجامعيين', ic: ['قدرات', 'الجامعيين'], c: '#2B4FA8', tint: '#E8EEFB',
       who: 'للجامعيين: اللفظي والكمي والناقد والمنطق والأشكال.', line: 'مبنية على أقسام اختبار القدرات وأسلوب أسئلتها.',
       past: '+600', st: [['51', 'درساً'], ['+2,000', 'سؤال'], ['3', 'محاكيات']], btn: 'ابدأ مذاكرة القدرات', free: 20,
@@ -81,10 +86,12 @@
   if (QH.gat === false) { const gi = EXAMS.findIndex(x => x.k === 'gat'); if (gi > -1) EXAMS.splice(gi, 1); }
   if (!QH.cog) { const ci = EXAMS.findIndex(x => x.k === 'cog'); if (ci > -1) EXAMS.splice(ci, 1); }
   if (!QH.islamic) { const ii = EXAMS.findIndex(x => x.k === 'islamic'); if (ii > -1) EXAMS.splice(ii, 1); }   /* الإسلامية: معاينة فقط */
+  if (QH.english1) { const e2 = EXAMS.find(x => x.k === 'english2'); if (e2) e2.who = 'الجزء التخصصي: اللغة الإنجليزية 2، لمعلمي المتوسط والثانوي.'; if (e2) e2.price = [['الكامل', e2.price[0][1]], ['الأساسي', e2.price[1][1]]]; if (e2) e2.line = 'كود واحد يفتح لك الاختبارين 1 و2.'; }   /* المرحلة على البطاقتين حتى ما ينشرى الاختبار الغلط */
+  if (!QH.english1) { const ei = EXAMS.findIndex(x => x.k === 'english1'); if (ei > -1) EXAMS.splice(ei, 1); }
   if (!QH.arabic) { const ai = EXAMS.findIndex(x => x.k === 'arabic'); if (ai > -1) EXAMS.splice(ai, 1); }   /* العربية: معاينة فقط (2026-12-09) */
   /* الرئيسية للمعلمين (يوسف 2026-12-18 عبر مدير قياس): تظهر ثلاث بطاقات فقط. البقية تنخفي من الرئيسية وحدها، وكودها ومواقعها وروابطها باقية. QH.homeAll يرجّع الكل */
   /* مفتاح إطلاق العربية (قسم الموقع 2026-12-22، مراجعة المعاينة): QH.arabicLaunch من build.py (AR_LAUNCH=1) يضيف بطاقتها للرئيسية، ويوحّد البطاقة مع البقية، ويشيل «المحاكية» من عنوان القسم */
-  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'].concat(QH.arabicLaunch ? ['arabic'] : []);
+  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'].concat(QH.arabicLaunch ? ['arabic'] : [], QH.english1 ? ['english1'] : []);
   if (HOME_ONLY) for (let j = EXAMS.length - 1; j >= 0; j--) if (!HOME_ONLY.includes(EXAMS[j].k)) EXAMS.splice(j, 1);
   const SOON = (QH.cog || HOME_ONLY) ? '' : 'القدرة المعرفية · قريباً';
   const EX_HEAD = { h: 'اختر اختبارك', p: QH.arabicLaunch ? 'لكل اختبار دروسه وأسئلته.' : 'لكل اختبار دروسه وأسئلته واختباراته المحاكية.' };
@@ -204,7 +211,7 @@
         <p class="q-card__past"><b>${x.past}</b> ${x.pastText || 'سؤال من الاختبارات الماضية'}</p>
         <div class="q-card__stats">${x.st.map(([a, b]) => `<div><b>${a}</b><span>${E(b)}</span></div>`).join('')}</div>
         <a class="q-btn q-card__go go" href="${BASE}${x.href}#questions">${E(x.btn)}</a>
-        ${x.free ? `<a class="q-card__free" href="${BASE}${x.href}#bank">جرّب ${x.free} سؤالاً مجاناً مع التصحيح التفاعلي ←</a>` : ''}
+        ${x.free ? `<a class="q-card__free" href="${BASE}${x.freeHref || x.href + '#bank'}">جرّب ${x.free} سؤالاً مجاناً مع التصحيح التفاعلي ←</a>` : ''}
         ${x.promo ? `<p class="q-card__promo">${E(x.promo)}</p>` : ''}<a class="q-card__price" href="${BASE}${x.href}" data-paywall>${price} ←</a>
         <details class="q-card__get"><summary>ماذا ستجد عند بدء المذاكرة <span aria-hidden="true">+</span></summary><ul>${x.get.map(([a, b]) => `<li><b>${E(a)}</b>${E(b)}</li>`).join('')}</ul></details>
         <p class="q-card__upd">${E(UPD)}</p></article>`;

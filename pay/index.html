@@ -209,7 +209,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   .pw-tl{row-gap:10px!important;display:grid!important;margin-top:10px!important}
   .pw-tl li{font-size:15px!important;line-height:1.55!important}
 }
-</style><meta property="og:image" content="https://yousefalshamrani.com/qiyas/og/og-home-d8a8f96a.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="قياس: دروس وأسئلة واختبارات محاكية لـ 4 اختبارات"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://yousefalshamrani.com/qiyas/og/og-home-d8a8f96a.jpg"></head><body><div class="wrap">
+</style><meta property="og:image" content="https://yousefalshamrani.com/qiyas/og/og-home-7902441a.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="قياس: دروس وأسئلة واختبارات محاكية لـ 5 اختبارات"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://yousefalshamrani.com/qiyas/og/og-home-7902441a.jpg"></head><body><div class="wrap">
 <a class="back" href="../">‹ العودة إلى الاختبارات</a>
 <h1 id="t">الدفع</h1>
 <div id="app"><div class="card res"><div class="spin" aria-hidden="true"></div><p>جاري التحميل…</p></div></div>
@@ -237,7 +237,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   var say = function (e, t) { return esc(/[\u0600-\u06FF]/.test(e.message) ? e.message : "ما قدرنا نتصل بالخادم. تأكد من النت وحاول مرة ثانية" + t); };
   // الكود يُحفظ بنفس مفاتيح lockloader.js، فيفتح الموقع النسخة الكاملة تلقائياً على هذا الجهاز
   // القدرات (J/K/W) والعامة (G/H/R) والمعرفية (M/N/P) أُضيفت 2026-11-30: الحرف ← الموقع كما في tools/lock.mjs (الترقية تفتح موقع الأصل)
-  var SITES = { E: ["english2"], F: ["english2"], X: ["english2"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2"], C: ["tarbawi", "english2"],
+  var SITES = { E: ["english2", "english1"], F: ["english2", "english1"], X: ["english2", "english1"], T: ["tarbawi"], U: ["tarbawi"], Y: ["tarbawi"], S: ["step"], B: ["tarbawi", "english2", "english1"], C: ["tarbawi", "english2", "english1"],   // كود الإنجليزي يفتح 1 و2 (2026-12-24)
     J: ["qudurat"], K: ["qudurat"], W: ["qudurat"], G: ["gat"], H: ["gat"], R: ["gat"], M: ["cog"], N: ["cog"], P: ["cog"],
     D: ["islamic"], Q: ["islamic"], V: ["islamic"], Z: ["arabic"], L: ["arabic"], O: ["arabic"] };   // الإسلامية (كانت ناقصة: الكود ينحفظ في qx.code.last فقط، ويضيع لو اشترى كوداً ثانياً بعده) والعربية 2026-12-17 (الخادم يرفض حروفها لين AR_LIVE)
   // ترجع هل انحفظ فعلاً (نقرأه بعد الكتابة، 2026-12-23): ذاكرة ممتلئة أو ممنوعة كانت تقول «ينفتح تلقائياً» وهو ما انحفظ.
@@ -245,18 +245,20 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   //   في العرض الثاني ما نكتب فوق كود ثاني في الجهاز إذا هذي انعرضت قبل، ولا نكتب الأساسي فوق الكامل أبداً (اشترى الأساسي ثم رقّى ثم ضغط رجوع).
   //   أما ترقية كانت «قيد التأكيد» واكتملت بعد التحديث فتنكتب، لأنها أول مرة
   var FULL = /^[FXUYCJWGRMPDVZO]/;
+  // اللي اشترى قبل إنجليزي 1 كوده محفوظ في english2 بس، فنعتبره لـenglish1 كذلك: دفعة أساسي قديمة ما تنكتب في english1 وعنده الكامل
+  function cur(s) { return get("qx.code." + s) || (s === "english1" ? get("qx.code.english2") : null); }
   function saveCode(prod, code, back) {
     var n = String(code).toUpperCase().replace(/[^A-Z0-9]/g, ""), S = SITES[prod] || [], kept = false;
-    S.forEach(function (s) { var o = get("qx.code." + s), x = get("qx.exp." + s);
+    S.forEach(function (s) { var o = cur(s), x = get("qx.exp." + s);
       if (o !== n && x && x < new Date().toISOString().slice(0, 10)) { o = null; try { localStorage.removeItem("qx.exp." + s); } catch (e) {} }   // كامل منتهي ما يمنع اشتراكه الجديد (المراجع 2026-12-23)
       if (back && o && o !== n && (back > 1 || FULL.test(o) && !FULL.test(n))) kept = true; else set("qx.code." + s, n); });
     if (!kept) set("qx.code.last", n);
-    return S.length > 0 && S.every(function (s) { var o = get("qx.code." + s); return o === n || kept && back !== 3 && !!o; });
+    return S.length > 0 && S.every(function (s) { var o = cur(s); return o === n || kept && back !== 3 && !!o; });
   }
   // رقم الدفع في history.state (2026-12-23): ما يظهر في الرابط، ويبقى بعد التحديث حتى لو الجهاز ما يحفظ، فاللي دفع يشوف حالة دفعته بدل قائمة الأسعار
   function keep(id, seen) { try { history.replaceState({ qxPay: id, qxSeen: seen || 0 }, "", location.pathname); } catch (e) {} }
   // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
-  var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 2", [["F", "كامل الأسئلة", 89], ["E", "أهم 120 سؤالاً", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 20]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
+  var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 1 و 2", [["F", "الكامل", 89], ["E", "الأساسي", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 20]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]]];
 
   // رابط التحويل: النافذة تمرره في b= (واتساب يوسف بمرجع الخصم والمصدر). نقبله فقط، وإلا واتساب يوسف
   var bankHref = function (prod) { var b = q.get("b") || ""; return /^https:\/\/wa\.me\/966544891340(\?|$)/.test(b) ? b : BOT; };
@@ -342,10 +344,11 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     keep(id, saved ? 2 : 3); mark(id, "n", saved ? 2 : 3);
     title.textContent = "تم الدفع، مبروك!";
     var site = d.site && d.site.replace("https://yousefalshamrani.com/qiyas/", "../");
+    var two = d.sites && d.sites.length > 1 ? d.sites : null;   // منتج باختبارين (الإنجليزي من إطلاق 1): الخادم يرسل الرابطين، وقبلها ما يرسل شي
     card('<div class="res"><div class="ic">✓</div><h2>' + (saved ? "تم تفعيل اشتراكك" : "وصل الدفع، وهذا كودك") + '</h2><p>' + esc(d.name) + '</p><p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
-      (saved ? '<div class="row"><a class="btn" href="' + esc(site) + '">افتح النسخة الكاملة</a><button class="btn q" id="cp">انسخ الكود</button></div>' : '<div class="row"><button class="btn" id="cp">انسخ الكود</button></div>') +
+      (saved ? '<div class="row">' + (two ? two.map(function (x) { return '<a class="btn" href="' + esc(x.url.replace("https://yousefalshamrani.com/qiyas/", "../")) + '">افتح <bdi>' + esc(x.name) + "</bdi></a>"; }).join("") : '<a class="btn" href="' + esc(site) + '">افتح النسخة الكاملة</a>') + '<button class="btn q" id="cp">انسخ الكود</button></div>' : '<div class="row"><button class="btn" id="cp">انسخ الكود</button></div>') +
       (!saved ? '<div class="steps" id="nosave">دفعك وصل، فلا تدفع مرة ثانية. بس متصفحك هذا ما يحفظ الكود، فما ينفتح الموقع هنا لحاله. انسخ الكود أو صوّره الحين، وبعدها:<ol><li>افتح الموقع من متصفح ثاني (سفاري أو كروم العادي، مو التصفح الخفي)</li><li>ادخل اختبارك واضغط «عندي كود»</li><li>الصق الكود واضغط «فتح»</li></ol></div>' :
-      '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط " + (d.btn ? "«" + esc(d.btn) + "»" : "زر الترقية") + "</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>اضغط «افتح النسخة الكاملة» ثم «عندي كود»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>") +
+      '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط " + (two ? two.map(function (x) { return "«" + esc(x.btn) + "» في <bdi>" + esc(x.name) + "</bdi>"; }).join("، أو ") : d.btn ? "«" + esc(d.btn) + "»" : "زر الترقية") + "</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>" + (two ? "افتح اختبارك من الزرين فوق" : "اضغط «افتح النسخة الكاملة»") + " ثم «عندي كود»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>") +
       '<p class="note">' + (d.chat ? "وصلك الكود أيضاً في محادثة البوت. " : "احفظ الكود عندك (صورة شاشة تكفي). ") + "الكود خاص بك وحدك، ولا يُشارك مع غيرك.</p></div>");
     document.getElementById("cp").onclick = function () { var b = this, ok = function () { b.textContent = "تم النسخ ✓"; };
       // فشل النسخ كان يقول «تم النسخ» (2026-12-23): نجرّب الطريقة القديمة، وإذا فشلت نحدّد له الكود ونقول له

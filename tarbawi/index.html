@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"QNVcASqUK7ZR7yw+","src":"full.dat?v=7c63b559b215","keys":null,"plus":{"it":120000,"iv":"qOoe+JG0G60Ve+Er","src":"full2.dat?v=bee48c5aa234","keys":null},"keysSrc":"lock-keys2.json?v=10am80"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><script>window.__LOCK={"v":2,"it":120000,"ns":"6iz6eKtsDaRnh42bjPrrIA==","site":"tarbawi","iv":"QNVcASqUK7ZR7yw+","src":"full.dat?v=7c63b559b215","keys":null,"plus":{"it":120000,"iv":"qOoe+JG0G60Ve+Er","src":"full2.dat?v=bee48c5aa234","keys":null},"keysSrc":"lock-keys2.json?v=m2v1bd"};</script><script>/* يُحقن في رأس النسخة المجانية (قبل أي محتوى). window.__LOCK = {v,it,site,iv,ct,keys:{id:{s,i,w,e}}}
    - لو في الجهاز كود محفوظ: يوقف تحميل النسخة المجانية، يفك النسخة الكاملة ويعرضها مكانها.
    - window.__QXUNLOCK(code) يتحقق من كود جديد (من نافذة الاشتراك) ويحفظه. */
 (function () {
@@ -9,7 +9,21 @@
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var set = function (k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   // كود واحد لكل المواقع لو كان منتجاً مشتركاً: نجرّب كود الموقع ثم آخر كود دخل في أي موقع
-  function stored() { return get(KEY) || get("qx.code.last"); }
+  // إنجليزي 1 و2 كودهم واحد (2026-12-24): قبل «آخر كود» نجرّب كود المادة الأخت، لأن آخر كود ممكن يكون لمادة ثانية. بقية المواد SK=null فسلوكها مثل قبل.
+  //   كود الأخت اللي ما فتح هنا ما نمسحه (ملك المادة الثانية)، ونكتبه في qx.sisno فلا نعيد تجربته: المنتهي دائماً، والغلط إلى أن تتغيّر المفاتيح
+  var SS = { english1: "english2", english2: "english1" }[L.site], SK = SS ? "qx.code." + SS : null, NK = "qx.sisno." + L.site, BK = "qx.base.";
+  // بصمة المفاتيح: ملفها، ولو كانت داخل الصفحة (الإنجليزي) فمن معرّفاتها. مو L.iv: lock.mjs يعيد نفس iv لو المحتوى ما تغيّر، فكود جديد ما كان يبان (2026-12-24)
+  function kv() { if (L.keysSrc) return L.keysSrc; var s = Object.keys(L.keys || {}).concat(Object.keys((L.plus && L.plus.keys) || {})).join(), h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return "k" + (h >>> 0).toString(36); }
+  // الأساسي اللي حل محله كامل ينحفظ هنا لكل مادة من الثنتين بقائمتها، ويرجع لو انتهى الكامل قبله (2026-12-24)
+  function bases(s) { return (get(BK + s) || "").split(",").filter(Boolean); }
+  function baseAdd(c) { c = norm(c); if (SK && c && !/^[FXCA]/.test(c)) [L.site, SS].forEach(function (s) { set(BK + s, [c].concat(bases(s).filter(function (x) { return x !== c; })).slice(0, 3).join()); }); }
+  function baseBack(c) { if (!SK || get(KEY)) return false; var b = bases(L.site).filter(function (x) { return x !== norm(c); }), v = b.join(); set(BK + L.site, v || null); if ((get(BK + L.site) || "") !== v || !b[0]) return false; set(KEY, b[0]); return norm(get(KEY)) === b[0]; }
+  function sis() { var s = SK ? get(SK) : null, no = s ? get(NK) : null; return s && no !== norm(s) + "|x" && no !== norm(s) + "|" + kv() ? s : null; }
+  function sisNo(c, x) { if (!SK || norm(get(SK)) !== norm(c)) return true; var v = norm(c) + "|" + (x ? "x" : kv()); set(NK, v); return get(NK) === v; }
+  // كامل جديد هنا ينحفظ للمادة الأخت مثل صفحة الدفع، إلا إذا عندها كامل ثاني ساري
+  function sisSave(n) { if (!SK) return; var s = norm(get(SK)), x = get("qx.exp." + SS); if (s === n || (/^[FXCA]/.test(s) && !(x && x < new Date().toISOString().slice(0, 10)))) return;
+    baseAdd(s); set(SK, n); if (norm(get(SK)) === n) { set("qx.exp." + SS, null); set("qx.giftx." + SS, null); set("qx.expired." + SS, null); set("qx.sisno." + SS, null); } }
+  function stored() { return get(KEY) || sis() || get("qx.code.last"); }
   // المتصفح ما يحفظ (2026-12-23): الفتح المؤقت يمرّر الكود في history.state لنفس الصفحة بس (لا رابط ولا موقع ثاني)، ويمشي في نفس فتح الكود المحفوظ: نفس الباقة ونفس فحص التاريخ
   function tmpGet() { try { return (history.state && history.state.qxTmp) || null; } catch (e) { return null; } }
   function tmpSet(c) { try { var o = {}, s = history.state; for (var k in s || {}) if (k !== "qxTmp") o[k] = s[k]; if (c) o.qxTmp = c; history.replaceState(o, ""); return tmpGet() === (c || null); } catch (e) { return false; } }
@@ -105,7 +119,7 @@
     var c = code, r;
     try { r = await open(c); } catch (e) { r = { err: "stale" }; }
     if (r.err === "wrong") { var x = pick(code); if (x && norm(x) !== norm(code)) { c = x; try { r = await open(c); } catch (e) { r = { err: "stale" }; } } }
-    if (r.html) { set(KEY, norm(c)); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set("qx.giftx." + L.site, null); }
+    if (r.html) { if (r.plus && norm(get(KEY)) !== norm(c)) baseAdd(get(KEY)); set(KEY, norm(c)); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set("qx.giftx." + L.site, null); if (r.plus && !r.gift && norm(get(KEY)) === norm(c)) sisSave(norm(c)); }
     else if (r.err === "stale") set(KEY, norm(c));   // الكود صحيح: بعد التحديث يفتح لحاله
     // نقرأه بعد الحفظ (2026-12-23): ذاكرة ممتلئة أو ممنوعة كانت تقول «تم» ثم ترجع مجانية. tmp يفتح مؤقتاً، وللمواد اللي دروسها داخل الصفحة بس:
     //   الدروس المستقلة (l/) تاخذ مفتاحها QDK من الجهاز، فتبقى مقفولة وتعرض الشراء على مشترك
@@ -120,21 +134,24 @@
     if (r.html && !r.plus) r = { err: "wrong" };
     if (!r.html) { set(gk, g0); return { err: r.err }; }
     set(KEY, norm(c)); if (get(KEY) !== norm(c)) { set(gk, g0); if (old && get(KEY) !== old) set(KEY, old); return { err: "nosave" }; }
-    set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set(gk, null); set("qx.expired." + L.site, null); return { ok: 1 };
+    baseAdd(old); set("qx.code.last", norm(c)); set("qx.exp." + L.site, r.exp || ""); if (!r.gift) set(gk, null); set("qx.expired." + L.site, null); if (!r.gift) sisSave(norm(c)); return { ok: 1 };
   };
   // نمسح الكود اللي جرّبناه بس: لو تبويب ثاني رقّى وإحنا نفحص، كوده الجديد يبقى
   function drop(c) { if (norm(get(KEY)) === norm(c)) set(KEY, null); }
-  var c = stored(), tmp = c ? null : tmpGet(); c = c || tmp; if (!c) return;
+  var c = stored(), tmp = c && !(SK && !get(KEY)) ? null : tmpGet(); c = tmp || c; if (!c) return;   // الفتح المؤقت يسبق كود الأخت و«آخر كود» في الإنجليزي بس
   try { var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = "https://api.yousefalshamrani.com"; pc.crossOrigin = "anonymous"; (document.head || document.documentElement).appendChild(pc); } catch (e) {}   // (ب2) اتصال مبكر بالخادم لمن معه كود
   // أوقف تحليل بقية النسخة المجانية حتى لا تعمل سكربتاتها، وأظهر شاشة تحميل هادئة
   document.write('<style>html,body{background:#0f1f17}</style><div style="position:fixed;inset:0;display:grid;place-items:center;font:600 15px/1.6 system-ui,sans-serif;color:#cfe3d8">جاري فتح نسختك الكاملة…</div><plaintext style="display:none">');
   open(c, true).then(function (r) {
-    if (r.html) { var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) || r.gift ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
-      if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { if (!tmp && norm(stored()) !== norm(c)) return location.reload(); drop(c); if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, o.g ? "gift" : o.e); set("qx.exp." + L.site, o.e); /* 2026-12-24: التاريخ القديم البعيد كان يفتح «آخر كود» قبل رد الخادم فيعيد التحميل بلا توقف */ location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
+    if (r.html) { if (SK && !tmp && !get(KEY) && norm(get(SK)) === norm(c)) set(KEY, norm(c));   // كود الأخت فتح: ينحفظ لهذي المادة، فالترقية تاخذ الكود الصحيح لا «آخر كود»
+      var ex = r.exp || get("qx.exp." + L.site) || ""; set("qx.exp." + L.site, ex); var seen = "qx.expseen." + L.site, firstNote = ex && get(seen) !== ex, soon = ex && (new Date(ex + "T12:00:00Z") - Date.now()) < 14 * 864e5; if (firstNote) set(seen, ex); show(r.html + (get("qx.giftx." + L.site) || r.gift ? giftNote(firstNote) : ""));   /* شريط «اشتراكك شغّال إلى …» أُوقف 2026-12-17 (طلب يوسف عبر مدير البيع: التاريخ في الشروط فقط)؛ expNote باقية للرجوع */
+      if (r.bg) setTimeout(function () { expiry(r.bg).then(function (o) { var t = new Date().toISOString().slice(0, 10); if (!o) return; mark(o); if (o.x ? Date.now() > o.x : t > o.e) { if (!tmp && norm(stored()) !== norm(c)) return location.reload(); drop(c); if (!sisNo(c, 1)) return; if (o.g) forget(c); set("qx.giftx." + L.site, null); set("qx.expired." + L.site, baseBack(c) ? null : o.g ? "gift" : o.e); set("qx.exp." + L.site, o.e); /* 2026-12-24: التاريخ القديم البعيد كان يفتح «آخر كود» قبل رد الخادم فيعيد التحميل بلا توقف */ location.reload(); } else if (o.e !== ex) set("qx.exp." + L.site, o.e); }); }, 0);
       return; }
     if (r.err === "stale") return failed();
-    if (tmp) { if (!tmpSet(null)) return failed(); } else if (norm(stored()) !== norm(c)) return location.reload(); else if (get(KEY)) drop(c); else set("qx.code.last", null);
-    if (r.err === "expired") { set("qx.expired." + L.site, r.gift ? "gift" : r.exp); set("qx.giftx." + L.site, null); if (r.gift) forget(c); }
+    if (tmp) { if (!tmpSet(null)) return failed(); } else if (norm(stored()) !== norm(c)) return location.reload(); else { if (!sisNo(c, r.err === "expired")) return failed(); if (get(KEY)) drop(c); else if (norm(get("qx.code.last")) === norm(c)) set("qx.code.last", null); }
+    if (r.err === "expired" && r.gift) forget(c);
+    var bk = !tmp && baseBack(c);
+    if (r.err === "expired") { set("qx.expired." + L.site, bk ? null : r.gift ? "gift" : r.exp); set("qx.giftx." + L.site, null); }
     location.reload();
   }).catch(failed);
 })();
