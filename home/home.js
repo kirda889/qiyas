@@ -211,7 +211,7 @@
         <p class="q-card__past"><b>${x.past}</b> ${x.pastText || 'سؤال من الاختبارات الماضية'}</p>
         <div class="q-card__stats">${x.st.map(([a, b]) => `<div><b>${a}</b><span>${E(b)}</span></div>`).join('')}</div>
         <a class="q-btn q-card__go go" href="${BASE}${x.href}#questions">${E(x.btn)}</a>
-        ${x.free ? `<a class="q-card__free" href="${BASE}${x.freeHref || x.href + '#bank'}">جرّب ${x.free} سؤالاً مجاناً مع التصحيح التفاعلي ←</a>` : ''}
+        ${x.free ? `<a class="q-card__free" href="${BASE}${x.freeHref || x.href + '#bank'}">${x.freeText ? E(x.freeText) : `جرّب ${x.free} سؤالاً مجاناً مع التصحيح التفاعلي ←`}</a>` : ''}
         ${x.promo ? `<p class="q-card__promo">${E(x.promo)}</p>` : ''}<a class="q-card__price" href="${BASE}${x.href}" data-paywall>${price} ←</a>
         <details class="q-card__get"><summary>ماذا ستجد عند بدء المذاكرة <span aria-hidden="true">+</span></summary><ul>${x.get.map(([a, b]) => `<li><b>${E(a)}</b>${E(b)}</li>`).join('')}</ul></details>
         <p class="q-card__upd">${E(UPD)}</p></article>`;

@@ -231,7 +231,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   var ev = function (n) { try { navigator.sendBeacon(API + "/v1/ev", n); } catch (e) {} };
   var post = function (path, body) {
     return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "تعذّر الاتصال"); return d; }); });
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error || "تعذّر الاتصال"); e.done = d.done; throw e; } return d; }); });
   };
   // النت مقطوع أو رد الخادم مو مفهوم: رسالة المتصفح إنجليزية (Load failed)، فنعرض نصنا. ورسائل الخادم العربية تطلع كما هي
   var say = function (e, t) { return esc(/[\u0600-\u06FF]/.test(e.message) ? e.message : "ما قدرنا نتصل بالخادم. تأكد من النت وحاول مرة ثانية" + t); };
@@ -256,7 +256,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
     return S.length > 0 && S.every(function (s) { var o = cur(s); return o === n || kept && back !== 3 && !!o; });
   }
   // رقم الدفع في history.state (2026-12-23): ما يظهر في الرابط، ويبقى بعد التحديث حتى لو الجهاز ما يحفظ، فاللي دفع يشوف حالة دفعته بدل قائمة الأسعار
-  function keep(id, seen) { try { history.replaceState({ qxPay: id, qxSeen: seen || 0 }, "", location.pathname); } catch (e) {} }
+  function keep(id, seen) { if (!id) return; try { history.replaceState({ qxPay: id, qxSeen: seen || 0 }, "", location.pathname); } catch (e) {} }
   // قائمة الاشتراكات يكتبها build.py وقت البناء من sales_config.json (2026-11-30، لا سعر مكتوب باليد هنا): [[الاختبار, [[الحرف, الخيار, السعر], …]], …]
   var PLANS = [["الاختبار التربوي العام", [["U", "كامل الأسئلة", 89], ["T", "أهم 120 سؤالاً", 59]]], ["التخصصي English 1 و 2", [["F", "الكامل", 89], ["E", "الأساسي", 59]]], ["STEP", [["S", "دليل STEP كاملاً", 29]]], ["قدرات الجامعيين", [["J", "كامل الأسئلة", 89], ["K", "أهم 120 سؤالاً", 59]]], ["القدرات العامة", [["G", "كامل الأسئلة", 20]]], ["القدرة المعرفية", [["M", "كامل الأسئلة", 89], ["N", "أهم 120 سؤالاً", 59]]], ["التربية الإسلامية", [["D", "الكامل", 89], ["Q", "الأساسي", 59]]], ["اللغة العربية", [["Z", "الكامل", 89], ["L", "الأساسي", 59]]]];
 
@@ -289,7 +289,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         '<div class="card"><p class="k">أو ادفع بالتحويل</p>' + OTHER.map(function (o) { return '<a class="btn q wide" href="' + esc(o.href(prod)) + '" target="_blank" rel="noopener">' + o.name + "</a>"; }).join("") +
         '<p class="note">حوّل بالتحويل البنكي أو urpay أو برق، وأرسل الإيصال، ويوصلك الكود بعد التأكد.</p></div>';
       ev("pay_form/" + prod.toLowerCase());
-      Moyasar.init({
+      var conf = {
         element: ".mysr-form", language: "ar",
         amount: d.amount, currency: "SAR", description: d.name, given_id: d.id,
         publishable_api_key: d.pk, metadata: { product: prod },
@@ -300,8 +300,16 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         // آبل باي يكمل بدون مغادرة الصفحة؛ البطاقة تمر على صفحة تحقق البنك ثم ترجع هنا بـ ?id=
         // البوابة تشترط دالة async هنا (ترفض function عادية ترجع Promise)
         on_completed: async function (payment) { if (payment && payment.status === "paid") confirm(d.id, 0); }
-      });
+      };
+      // الترقية (2026-12-30): نسأل الخادم قبل الخصم مباشرة، فلو ترقّى من جهاز ثاني نوقف الدفع ونعرض كوده. وأي عطل في السؤال ما يوقف الدفع
+      if (d.upgrade) conf.on_initiating = async function () {
+        try { await post("/v1/pay/start", { product: prod, c: q.get("c") || "", u: q.get("u") || "", t: q.get("t") || "", id: d.id, check: 1 }); }
+        catch (e) { if (e.done) { upgraded(e.done); return false; } }
+        return {};
+      };
+      Moyasar.init(conf);
     }).catch(function (e) {
+      if (e.done) return upgraded(e.done);
       card('<div class="res bad"><div class="ic">!</div><p>' + say(e, ".") + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">راسلنا على الواتساب</a></div>');
     });
   }
@@ -339,13 +347,19 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
   }
   // الوضع التجريبي (2026-11-30): شريط واضح، والكود الوهمي TEST- لا يُحفظ في الجهاز ولا يُحسب حدث شراء
   function testBar(d) { if (!d || !d.test || document.getElementById("tbar")) return; var b = document.createElement("p"); b.id = "tbar"; b.className = "tbar"; b.textContent = "وضع تجريبي: بطاقات ميسّر التجريبية فقط، ما يُخصم شيء والكود وهمي"; title.parentNode.insertBefore(b, title); }
+  // سبق ورقّى نفس الاشتراك (2026-12-30): نعرض كوده بلا دفع ثاني. id فاضي = رقّى بالتحويل
+  function upgraded(d) {
+    if (d.status === "nocode") return later(d);
+    if (d.status !== "paid" || !d.code) return confirm(d.id, 0, 1);
+    d.was = true; done(d, d.id, 1);
+  }
   function done(d, id, back) {
-    var saved = true; testBar(d); if (!d.test) { saved = saveCode(d.product, d.code, back); if (!(back > 1)) ev("pay_paid/" + d.product.toLowerCase()); }   // التحديث والرجوع ما ينحسبون شراء ثاني
+    var saved = true; testBar(d); if (!d.test) { saved = saveCode(d.product, d.code, back); if (!(back > 1) && !d.was && !d.dup) ev("pay_paid/" + d.product.toLowerCase()); }   // التحديث والرجوع ما ينحسبون شراء ثاني
     keep(id, saved ? 2 : 3); mark(id, "n", saved ? 2 : 3);
-    title.textContent = "تم الدفع، مبروك!";
+    title.textContent = d.was ? "ترقيتك تمت من قبل" : "تم الدفع، مبروك!";
     var site = d.site && d.site.replace("https://yousefalshamrani.com/qiyas/", "../");
     var two = d.sites && d.sites.length > 1 ? d.sites : null;   // منتج باختبارين (الإنجليزي من إطلاق 1): الخادم يرسل الرابطين، وقبلها ما يرسل شي
-    card('<div class="res"><div class="ic">✓</div><h2>' + (saved ? "تم تفعيل اشتراكك" : "وصل الدفع، وهذا كودك") + '</h2><p>' + esc(d.name) + '</p><p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
+    card('<div class="res"><div class="ic">✓</div><h2>' + (d.was ? "هذا كود ترقيتك" : saved ? "تم تفعيل اشتراكك" : "وصل الدفع، وهذا كودك") + '</h2><p>' + esc(d.name) + '</p>' + (d.dup ? '<p id="dup">وصلنا منك مبلغ الترقية مرتين. هذا كودك، والدفعة الزايدة مسجّلة عندنا وبنرجعها لك.</p>' : d.was ? '<p>ما تحتاج تدفع مرة ثانية.</p>' : "") + '<p class="k">كود الدخول الخاص بك</p><div class="code" id="code">' + esc(d.code) + "</div>" +
       (saved ? '<div class="row">' + (two ? two.map(function (x) { return '<a class="btn" href="' + esc(x.url.replace("https://yousefalshamrani.com/qiyas/", "../")) + '">افتح <bdi>' + esc(x.name) + "</bdi></a>"; }).join("") : '<a class="btn" href="' + esc(site) + '">افتح النسخة الكاملة</a>') + '<button class="btn q" id="cp">انسخ الكود</button></div>' : '<div class="row"><button class="btn" id="cp">انسخ الكود</button></div>') +
       (!saved ? '<div class="steps" id="nosave">دفعك وصل، فلا تدفع مرة ثانية. بس متصفحك هذا ما يحفظ الكود، فما ينفتح الموقع هنا لحاله. انسخ الكود أو صوّره الحين، وبعدها:<ol><li>افتح الموقع من متصفح ثاني (سفاري أو كروم العادي، مو التصفح الخفي)</li><li>ادخل اختبارك واضغط «عندي كود»</li><li>الصق الكود واضغط «فتح»</li></ol></div>' :
       '<div class="steps">على هذا الجهاز ينفتح الموقع كاملاً تلقائياً. وعلى جهاز ثاني:<ol>' + (d.upgrade ? "<li>افتح «الأسئلة» واضغط " + (two ? two.map(function (x) { return "«" + esc(x.btn) + "» في <bdi>" + esc(x.name) + "</bdi>"; }).join("، أو ") : d.btn ? "«" + esc(d.btn) + "»" : "زر الترقية") + "</li><li>الصق الكود في خانة الترقية واضغط «فعّل»</li>" : "<li>" + (two ? "افتح اختبارك من الزرين فوق" : "اضغط «افتح النسخة الكاملة»") + " ثم «عندي كود»</li><li>الصق الكود واضغط «فتح»</li>") + "</ol></div>") +
@@ -355,7 +369,7 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
       var old = function () { var y = false; try { var t = document.createElement("textarea"); t.value = d.code; t.readOnly = true; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select(); y = document.execCommand("copy"); t.remove(); } catch (e) {} if (y) return ok();
         try { getSelection().selectAllChildren(document.getElementById("code")); } catch (e) {} b.textContent = "ما انتسخ، انسخه بيدك"; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).then(ok, old); else old(); };
-    if (PHONE_ON && !d.test) phoneCard(d);
+    if (PHONE_ON && !d.test && !d.was && !d.dup) phoneCard(d);
   }
   // رقم الجوال بعد الدفع (يوسف 2026-12-20، بدل الإيميل): ميسّر وآبل باي ما يعطوننا الرقم، فنطلبه هنا اختيارياً بغرض معلن.
   // التسويق موافقة منفصلة، غير مؤشّرة افتراضياً (نظام حماية البيانات الشخصية م25). مطفأ لين يعتمد المدير الشكل والخادم.
