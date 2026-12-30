@@ -307,12 +307,34 @@ h1,h2,h3,.rowi .t b{text-wrap:balance}
         catch (e) { if (e.done) { upgraded(e.done); return false; } }
         return {};
       };
+      apWatch(prod);
       Moyasar.init(conf);
     }).catch(function (e) {
       if (e.done) return upgraded(e.done);
       card('<div class="res bad"><div class="ic">!</div><p>' + say(e, ".") + '</p><a class="btn q" href="' + BOT + '" target="_blank" rel="noopener">راسلنا على الواتساب</a></div>');
     });
   }
+
+  // أثر شاشة آبل باي (2026-12-30): ميسّر ما تبلّغ عن الإقفال، فنراقب الجلسة نفسها. الشاشة تنفتح أولاً بأمرها الأصلي، وبعدها نسجّل العدد فقط (بلا بيانات وبلا صف في payments). أي عطل هنا ما يوقف الدفع
+  var apWatch = function (prod) {
+    try {
+      var P = window.ApplePaySession && ApplePaySession.prototype, b = P && P.begin; if (!b) return;
+      apWatch.p = String(prod).toLowerCase(); if (b.qx) return;
+      P.begin = function () {
+        var r = b.apply(this, arguments);
+        try {
+          var p = apWatch.p, t = Date.now(), end = false;
+          this.addEventListener("paymentauthorized", function () { if (end) return; end = true; ev("pay_ap/" + p); });
+          this.addEventListener("cancel", function () { if (end) return; end = true; ev((Date.now() - t < 900 ? "pay_apfail/" : "pay_apclose/") + p); });
+          var ab = this.abort;   // تحقق ميسّر فشل: تقفل الجلسة بـabort، وسفاري ما يطلق بعده cancel
+        if (ab) this.abort = function () { var x = ab.apply(this, arguments); if (!end) { end = true; ev("pay_apfail/" + p); } return x; };
+        setTimeout(function () { ev("pay_apopen/" + p); }, 0);
+        } catch (e) {}
+        return r;
+      };
+      P.begin.qx = 1;
+    } catch (e) {}
+  };
 
   function lastPay() { try { return JSON.parse(get("qx.pay") || "null"); } catch (e) { return null; } }
   // s = وقت رجوعه من البنك (أو إكمال آبل باي)، غير نموذج انفتح وانترك. نفرّق بينهم لو فتح الصفحة من جديد (2026-12-23). النشرة الأولى كتبت 1 بدل الوقت، فنحسب لها من at
