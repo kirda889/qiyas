@@ -43,6 +43,11 @@
       who: 'الجزء التخصصي: اللغة الإنجليزية 1، لمعلمي المرحلة الابتدائية.', line: 'كود واحد يفتح لك الاختبارين 1 و2.',
       past: '0', pastText: 'سؤالاً بتعليل لكل خيار', st: [['0', 'درساً'], ['0', 'معايير'], ['0', 'محاكيات']], btn: 'ابدأ مذاكرة English 1', free: 15, freeHref: 'english1/quiz/',
       price: [], get: [] },
+    /* الرياضيات 1 (2026-12-30): تظهر بس لما البناء يمرر QH.math1 (QX_MATH1). الأعداد والسعر يكتبها البناء */
+    { k: 'math1', href: 'math1/', name: 'الاختبار التخصصي الرياضيات 1', ic: ['التخصصي', 'ر1'], c: '#A4472C', tint: '#F9EAE4',
+      who: 'الجزء التخصصي: الرياضيات 1، لمعلمي ومعلمات المرحلة الابتدائية.', line: 'دروس مرتبة من الأعداد إلى تعليم الرياضيات.',
+      past: '0', pastText: 'سؤالاً من الاختبارات الماضية', st: [['0', 'درساً'], ['0', 'سؤالاً'], ['2', 'محاكيان']], btn: 'ابدأ مذاكرة الرياضيات 1', free: 20,
+      price: [], get: [] },
     { k: 'qudurat', href: 'qudurat/', name: 'قدرات الجامعيين', ic: ['قدرات', 'الجامعيين'], c: '#2B4FA8', tint: '#E8EEFB',
       who: 'للجامعيين: اللفظي والكمي والناقد والمنطق والأشكال.', line: 'مبنية على أقسام اختبار القدرات وأسلوب أسئلتها.',
       past: '+600', st: [['51', 'درساً'], ['+2,000', 'سؤال'], ['3', 'محاكيات']], btn: 'ابدأ مذاكرة القدرات', free: 20,
@@ -88,10 +93,11 @@
   if (!QH.islamic) { const ii = EXAMS.findIndex(x => x.k === 'islamic'); if (ii > -1) EXAMS.splice(ii, 1); }   /* الإسلامية: معاينة فقط */
   if (QH.english1) { const e2 = EXAMS.find(x => x.k === 'english2'); if (e2) e2.who = 'الجزء التخصصي: اللغة الإنجليزية 2، لمعلمي المتوسط والثانوي.'; if (e2) e2.price = [['الكامل', e2.price[0][1]], ['الأساسي', e2.price[1][1]]]; if (e2) e2.line = 'كود واحد يفتح لك الاختبارين 1 و2.'; }   /* المرحلة على البطاقتين حتى ما ينشرى الاختبار الغلط */
   if (!QH.english1) { const ei = EXAMS.findIndex(x => x.k === 'english1'); if (ei > -1) EXAMS.splice(ei, 1); }
+  if (!QH.math1) { const mi = EXAMS.findIndex(x => x.k === 'math1'); if (mi > -1) EXAMS.splice(mi, 1); }
   if (!QH.arabic) { const ai = EXAMS.findIndex(x => x.k === 'arabic'); if (ai > -1) EXAMS.splice(ai, 1); }   /* العربية: معاينة فقط (2026-12-09) */
   /* الرئيسية للمعلمين (يوسف 2026-12-18 عبر مدير قياس): تظهر ثلاث بطاقات فقط. البقية تنخفي من الرئيسية وحدها، وكودها ومواقعها وروابطها باقية. QH.homeAll يرجّع الكل */
   /* مفتاح إطلاق العربية (قسم الموقع 2026-12-22، مراجعة المعاينة): QH.arabicLaunch من build.py (AR_LAUNCH=1) يضيف بطاقتها للرئيسية، ويوحّد البطاقة مع البقية، ويشيل «المحاكية» من عنوان القسم */
-  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'].concat(QH.arabicLaunch ? ['arabic'] : [], QH.english1 ? ['english1'] : []);
+  const HOME_ONLY = QH.homeAll ? null : ['tarbawi', 'english2', 'islamic'].concat(QH.arabicLaunch ? ['arabic'] : [], QH.english1 ? ['english1'] : [], QH.math1 ? ['math1'] : []);
   if (HOME_ONLY) for (let j = EXAMS.length - 1; j >= 0; j--) if (!HOME_ONLY.includes(EXAMS[j].k)) EXAMS.splice(j, 1);
   const SOON = (QH.cog || HOME_ONLY) ? '' : 'القدرة المعرفية · قريباً';
   const EX_HEAD = { h: 'اختر اختبارك', p: QH.arabicLaunch ? 'لكل اختبار دروسه وأسئلته.' : 'لكل اختبار دروسه وأسئلته واختباراته المحاكية.' };
