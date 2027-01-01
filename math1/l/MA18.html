@@ -585,7 +585,8 @@ const parts=m=>[...m.querySelectorAll("math")].filter(x=>x.parentNode===m||x.par
   broke=m=>{const r=parts(m);return r[0]&&r[0].width>0&&r.some((x,i)=>i&&x.left<r[i-1].right-1)},
   lead=m=>{const r=parts(m);return r.length>1&&r[0].width>0&&r[0].width<90&&r[1].left<r[0].right-1};
 /* المعادلة المنقسمة: النقطة تلتصق بآخر جزء. وإذا بقي أول جزء قصير وحده مثل f(x) تصغر قليلاً (88% كحد أدنى)، وإلا رجعت لحجمها */
-function fit(){for(const w of V.querySelectorAll(".mw.long")){const n=w.querySelector(".pn"),m=w.querySelector(".m"),
+/* كروم يحجز بعد الجذر عرض أكبر رمز جذر في الخط، فيبقى فراغ زائد: يُقاس ويضيق صندوق الجذر بقدره. في سفاري الفراغ صفر فلا يتغير شيء. مرتان للجذر داخل جذر. جدول فيه معادلة طويلة يُترك، لأن ضيق عموده يكسرها */const sqg=()=>{const a=[...V.querySelectorAll("msqrt,mroot")].filter(q=>{const t=q.closest("table");return!t||!t.querySelector(".mw.long")});a.forEach(q=>{if(q.style.width)q.style.width=""});for(let i=0;i<2;i++)a.map(q=>{const e=q.localName==="mroot"?q.firstElementChild:q.lastElementChild,r=q.getBoundingClientRect(),g=e?r.right-e.getBoundingClientRect().right:0;return[q,g>.3?(r.width-g)/parseFloat(getComputedStyle(q).fontSize):0]}).forEach(([q,w])=>{if(w>0)q.style.width=w.toFixed(3)+"em"})};
+function fit(){sqg();for(const w of V.querySelectorAll(".mw.long")){const n=w.querySelector(".pn"),m=w.querySelector(".m"),
     un=()=>{const k=m.querySelector(".tie");if(k){k.before(k.firstElementChild);w.append(n);k.remove()}},
     set=f=>{un();m.style.fontSize=f;if(!broke(m))return true;if(n){const t=document.createElement("span"),z=[...m.children].filter(x=>x.localName==="math").pop();t.className="tie";z.before(t);t.append(z,n)}return !lead(m)};
     set("")||["0.96em","0.92em","0.88em"].some(set)||set("")}
